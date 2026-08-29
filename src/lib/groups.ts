@@ -167,3 +167,155 @@ export function qualifiedTeams(
   }
   return out;
 }
+
+type SeededMatch = {
+  event_id: string;
+  round: number;
+  match_number: number;
+  team_a_id: string | null;
+  team_b_id: string | null;
+  winner_id: string | null;
+  status: "pending" | "bye";
+  bracket: "knockout";
+  label: string | null;
+};
+
+function seedQualifiedTeams(groups: GroupRow[], standingsByGroup: Record<string, StandingRow[]>) {
+  const rankedGroups = groups
+    .slice()
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((group) => (standingsByGroup[group.id] ?? []).slice(0, group.qualify_count));
+  const seeded: string[] = [];
+  const maxPosition = Math.max(0, ...rankedGroups.map((rows) => rows.length));
+
+  // Cross-pair group positions (A1-B2, B1-A2, …), which prevents the top
+  // seeds from the same group meeting before the final whenever possible.
+  for (let position = 0; position < maxPosition; position += 1) {
+    for (let groupIndex = 0; groupIndex < rankedGroups.length; groupIndex += 1) {
+      const source = rankedGroups[groupIndex]?.[position];
+      if (!source) continue;
+      const opponentGroup = rankedGroups.length > 1
+        ? (groupIndex + 1) % rankedGroups.length
+        : groupIndex;
+      const opponent = rankedGroups[opponentGroup]?.[position + (position % 2 === 0 ? 1 : -1)];
+      if (opponent) {
+        seeded.push(source.teamId, opponent.teamId);
+        rankedGroups[groupIndex].splice(position, 1);
+        rankedGroups[opponentGroup].splice(position + (position % 2 === 0 ? 1 : -1), 1);
+      } else {
+        seeded.push(source.teamId);
+        rankedGroups[groupIndex].splice(position, 1);
+      }
+    }
+  }
+  return Array.from(new Set(seeded));
+}
+
+function knockoutRows(eventId: string, teamIds: string[]): SeededMatch[] {
+  const size = 2 ** Math.ceil(Math.log2(Math.max(2, teamIds.length)));
+  const slots = [...teamIds, ...Array(size - teamIds.length).fill(null)];
+  const rows: SeededMatch[] = [];
+  const rounds = Math.log2(size);
+
+  for (let i = 0; i < size / 2; i += 1) {
+    const a = slots[i * 2] ?? null;
+    const b = slots[i * 2 + 1] ?? null;
+    const winner = a && !b ? a : b && !a ? b : null;
+    rows.push({
+      event_id: eventId,
+      round: 1,
+      match_number: i + 1,
+      team_a_id: a,
+      team_b_id: b,
+      winner_id: winner,
+      status: winner ? "bye" : "pending",
+      bracket: "knockout",
+      label: `QF ${i + 1}`,
+    });
+  }
+  for (let round = 2; round <= rounds; round += 1) {
+    const count = size / 2 ** round;
+    for (let matchNumber = 1; matchNumber <= count; matchNumber += 1) {
+      rows.push({
+        event_id: eventId,
+        round,
+        match_number: matchNumber,
+        team_a_id: null,
+        team_b_id: null,
+        winner_id: null,
+        status: "pending",
+        bracket: "knockout",
+        label: round === rounds ? "Final" : round === rounds - 1 ? `SF ${matchNumber}` : null,
+      });
+    }
+  }
+  return rows;
+}
+
+/** Generate group fixtures first, then seed a connected knockout once all
+ * group matches are complete. Existing manual or locked fixtures are kept. */
+export async function generateGroupPhase(eventId: string, teamIds: string[]) {
+  const groups = await listGroups(eventId);
+  if (groups.length === 0) {
+    const split = Math.ceil(teamIds.length / 2);
+    const created = await Promise.all([
+      createGroup(eventId, "Group A", 2),
+      createGroup(eventId, "Group B", 2),
+    ]);
+    return generateGroupStage(eventId, {
+      [created[0].id]: teamIds.slice(0, split),
+      [created[1].id]: teamIds.slice(split),
+    });
+  }
+
+  const { data: groupMatches, error } = await supabase
+    .from("matches")
+    .select("id,round,match_number,team_a_id,team_b_id,score_a,score_b,winner_id,status,bracket,group_id,team_a:team_a_id(id,name,department),team_b:team_b_id(id,name,department),winner:winner_id(id,name)")
+    .eq("event_id", eventId)
+    .eq("bracket", "group");
+  if (error) throw error;
+
+  const current = (groupMatches ?? []) as unknown as MatchRow[];
+  const allComplete = current.length > 0 && current.every((match) => match.status === "completed" || match.status === "bye");
+  if (!allComplete) {
+    const assignments: Record<string, string[]> = Object.fromEntries(groups.map((group) => [group.id, []]));
+    const assigned = new Set<string>();
+    current.forEach((match) => {
+      const groupId = match.group_id;
+      if (!groupId || !assignments[groupId]) return;
+      [match.team_a_id, match.team_b_id].forEach((teamId) => {
+        if (teamId && !assigned.has(teamId)) {
+          assignments[groupId].push(teamId);
+          assigned.add(teamId);
+        }
+      });
+    });
+    teamIds.filter((teamId) => !assigned.has(teamId)).forEach((teamId, index) => {
+      const group = groups[index % groups.length];
+      assignments[group.id].push(teamId);
+    });
+    return generateGroupStage(eventId, assignments);
+  }
+
+  const profile = DEFAULT_SPORT_PROFILE;
+  const standingsByGroup: Record<string, StandingRow[]> = {};
+  groups.forEach((group) => {
+    standingsByGroup[group.id] = groupStandings(
+      current.filter((match) => match.group_id === group.id),
+      profile,
+    );
+  });
+  const qualified = seedQualifiedTeams(groups, standingsByGroup);
+  if (qualified.length < 2) throw new Error("At least two qualified teams are required for the knockout stage");
+
+  const { data: existingKnockout } = await supabase
+    .from("matches")
+    .select("id")
+    .eq("event_id", eventId)
+    .eq("bracket", "knockout");
+  if (existingKnockout && existingKnockout.length > 0) return;
+
+  const rows = knockoutRows(eventId, qualified);
+  const { error: insertError } = await supabase.from("matches").insert(rows);
+  if (insertError) throw insertError;
+}

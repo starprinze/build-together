@@ -39,10 +39,10 @@ const features = [
 ];
 
 const audiences = [
-  { icon: GraduationCap, label: "Students" },
+  { icon: GraduationCap, label: "Athletes" },
   { icon: Users, label: "Sports fans" },
   { icon: Megaphone, label: "Tournament organizers" },
-  { icon: ShieldCheck, label: "Campus communities" },
+  { icon: ShieldCheck, label: "Sports communities" },
 ];
 
 export default function About() {
@@ -57,11 +57,11 @@ export default function About() {
           </span>
           <h1 className="mt-5 font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
             Live Scores. Predictions.{" "}
-            <span className="text-gradient-court">Campus Rivalries.</span>
+            <span className="text-gradient-court">Tournament Energy.</span>
           </h1>
           <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Sportified is a modern campus sports platform built to bring tournaments, live scores,
-            predictions, leaderboards, and student engagement into one connected experience.
+            Sportified is a modern multi-sport platform built to bring tournaments, live scores,
+            predictions, leaderboards, and fan engagement into one connected experience.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Button asChild size="lg" className="w-full sm:w-auto shadow-glow">
@@ -80,8 +80,8 @@ export default function About() {
           Why We Built Sportified
         </h2>
         <p className="mt-4 text-muted-foreground sm:text-lg leading-relaxed">
-          Campus tournaments are exciting, competitive, and full of energy — but information is
-          often scattered across WhatsApp groups, flyers, and word of mouth. Sportified centralizes
+          Tournaments are exciting, competitive, and full of energy — but information is often
+          scattered across chats, flyers, and word of mouth. Sportified centralizes
           the experience with:
         </p>
         <ul className="mt-6 grid sm:grid-cols-2 gap-3">
@@ -135,8 +135,8 @@ export default function About() {
       {/* WHO IT'S FOR */}
       <section className="container py-16 sm:py-20">
         <div className="max-w-2xl">
-          <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
-            Built for Campus Sports Communities
+            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
+              Built for Every Sports Community
           </h2>
           <p className="mt-3 text-muted-foreground">Sportified is designed for:</p>
         </div>
@@ -154,7 +154,7 @@ export default function About() {
           ))}
         </div>
         <p className="mt-6 text-muted-foreground sm:text-lg max-w-3xl">
-          Whether you're following your department team or managing an entire tournament,
+          Whether you're following your team or managing an entire tournament,
           Sportified keeps the experience connected and engaging.
         </p>
       </section>

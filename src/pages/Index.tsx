@@ -116,7 +116,7 @@ export default function Index() {
           .order("created_at", { ascending: false })
           .limit(4),
         supabase
-          .from("leaderboard" as never)
+          .from("event_leaderboard" as never)
           .select("user_id,username,total_points")
           .order("total_points", { ascending: false })
           .limit(5),

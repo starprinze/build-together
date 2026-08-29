@@ -22,9 +22,9 @@ export default defineConfig(({ mode }) => ({
       devOptions: { enabled: false },
       includeAssets: ["favicon.ico", "robots.txt"],
       manifest: {
-        name: "Campus Sports Tournament",
-        short_name: "Campus Sports",
-        description: "Live brackets and scores for campus tournaments.",
+        name: "Sportified Tournament Platform",
+        short_name: "Sportified",
+        description: "Live brackets and scores for multi-sport tournaments.",
         theme_color: "#0f1b3d",
         background_color: "#ffffff",
         display: "standalone",

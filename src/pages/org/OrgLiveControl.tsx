@@ -28,6 +28,7 @@ import {
   statusMeta,
   type MatchStatus,
 } from "@/lib/matchLifecycle";
+import { finishMatch as finalizeMatch } from "@/lib/bracket";
 
 interface TeamRef {
   id: string;
@@ -150,15 +151,12 @@ export default function OrgLiveControl() {
   };
 
   const finishMatch = async (m: LiveMatch) => {
-    const a = m.score_a ?? 0;
-    const b = m.score_b ?? 0;
-    const winner = a > b ? m.team_a?.id : b > a ? m.team_b?.id : null;
-    const { error } = await supabase
-      .from("matches")
-      .update({ status: "completed", winner_id: winner })
-      .eq("id", m.id);
-    if (error) toast.error(error.message);
-    else toast.success("Match finished");
+    try {
+      await finalizeMatch(m.id, m.score_a ?? undefined, m.score_b ?? undefined);
+      toast.success("Match finished");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not finish match");
+    }
     load();
   };
 

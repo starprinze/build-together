@@ -12,6 +12,8 @@ interface Row {
   username: string | null;
   total_points: number;
   correct_predictions: number;
+  total_predictions: number;
+  accuracy: number | null;
 }
 
 interface Props {
@@ -33,7 +35,7 @@ export function EventLeaderboard({ eventId, matchIds, preview = false }: Props) 
     (async () => {
       const lbPromise = supabase
         .from("event_leaderboard" as any)
-        .select("event_id,user_id,username,total_points,correct_predictions")
+        .select("event_id,user_id,username,total_points,correct_predictions,total_predictions,accuracy")
         .eq("event_id", eventId)
         .order("total_points", { ascending: false })
         .limit(100);
@@ -93,6 +95,7 @@ export function EventLeaderboard({ eventId, matchIds, preview = false }: Props) 
                 <TableHead className="w-12 text-center">#</TableHead>
                 <TableHead>Player</TableHead>
                 <TableHead className="text-center hidden sm:table-cell">Correct</TableHead>
+                <TableHead className="text-center hidden sm:table-cell">Accuracy</TableHead>
                 <TableHead className="text-center font-display">Pts</TableHead>
               </TableRow>
             </TableHeader>
@@ -123,7 +126,10 @@ export function EventLeaderboard({ eventId, matchIds, preview = false }: Props) 
                       {isMe && <span className="ml-2 text-xs text-primary font-semibold">you</span>}
                     </TableCell>
                     <TableCell className="text-center font-mono tabular-nums hidden sm:table-cell text-muted-foreground">
-                      {r.correct_predictions}
+                      {r.correct_predictions}/{r.total_predictions}
+                    </TableCell>
+                    <TableCell className="text-center font-mono tabular-nums hidden sm:table-cell text-muted-foreground">
+                      {r.accuracy != null ? `${r.accuracy}%` : "—"}
                     </TableCell>
                     <TableCell className="text-center font-display font-bold">{r.total_points}</TableCell>
                   </TableRow>

@@ -1,0 +1,12 @@
+GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_super_admin(uuid) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.can_manage_event(uuid) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.can_manage_org(uuid) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_org_member(uuid) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.owns_organization(uuid) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.can_predict(uuid) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.predictions_revealed(uuid) TO anon, authenticated;
+ALTER TYPE public.org_role ADD VALUE IF NOT EXISTS 'owner';
+ALTER TYPE public.org_role ADD VALUE IF NOT EXISTS 'admin';
+ALTER TYPE public.org_role ADD VALUE IF NOT EXISTS 'manager';
+ALTER TYPE public.org_role ADD VALUE IF NOT EXISTS 'scorer';

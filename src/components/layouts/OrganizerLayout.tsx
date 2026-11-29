@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import DashboardShell, { type DashboardNavItem } from "./DashboardShell";
 import { useAuth } from "@/hooks/useAuth";
+import { MANAGER_ROLES } from "@/hooks/useAuth";
 
 const navItems: DashboardNavItem[] = [
   { to: "/organizer", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -19,8 +20,12 @@ const navItems: DashboardNavItem[] = [
 ];
 
 export default function OrganizerLayout() {
-  const { orgRole } = useAuth();
-  const roleLabel = orgRole === "staff" ? "Staff" : "Organizer";
+  const { orgRole, isSuperAdmin } = useAuth();
+  const roleLabel = isSuperAdmin
+    ? "Super Admin"
+    : orgRole && !MANAGER_ROLES.includes(orgRole)
+      ? orgRole.charAt(0).toUpperCase() + orgRole.slice(1)
+      : "Organizer";
   return (
     <DashboardShell
       brand="Sportified"

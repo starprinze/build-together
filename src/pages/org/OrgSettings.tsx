@@ -13,7 +13,7 @@ import {
 import { toast } from "sonner";
 import { Building2, Users, Trash2 } from "lucide-react";
 
-const ORG_ROLES = ["organizer", "staff", "referee", "media", "volunteer", "viewer"] as const;
+const ORG_ROLES = ["admin", "manager", "organizer", "staff", "scorer", "referee", "media", "volunteer", "viewer"] as const;
 type OrgMemberRole = (typeof ORG_ROLES)[number];
 
 interface MemberRow {
@@ -69,7 +69,7 @@ function MembersPanel({ orgId, canManage }: { orgId: string; canManage: boolean 
         <h2 className="font-display font-semibold">Team members</h2>
       </div>
       <p className="text-xs text-muted-foreground">
-        Assign roles — organizers manage everything, staff enter scores, referees, media and volunteers get scoped access.
+        Assign roles — admins, managers and organisers run tournaments; staff, scorers and referees update scores and match events; media manage photos and live streams; volunteers and viewers can see drafts only.
       </p>
       {loading ? (
         <p className="text-sm text-muted-foreground py-4">Loading members…</p>
@@ -107,7 +107,7 @@ function MembersPanel({ orgId, canManage }: { orgId: string; canManage: boolean 
 
 
 export default function OrgSettings() {
-  const { managedOrgId, orgRole, refreshRole } = useAuth();
+  const { managedOrgId, orgRole, refreshRole, isSuperAdmin } = useAuth();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [slug, setSlug] = useState("");
@@ -213,7 +213,7 @@ export default function OrgSettings() {
         </form>
       </Card>
 
-      <MembersPanel orgId={managedOrgId} canManage={orgRole === "owner" || orgRole === "organizer"} />
+      <MembersPanel orgId={managedOrgId} canManage={isSuperAdmin || (!!orgRole && ["owner","admin","manager","organizer"].includes(orgRole))} />
     </div>
   );
 }

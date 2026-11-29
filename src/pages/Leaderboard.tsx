@@ -20,6 +20,7 @@ export default function Leaderboard() {
     supabase
       .from("events")
       .select("id,name,sport,status")
+      .eq("is_published", true)
       .neq("status", "archived")
       .order("start_date", { ascending: false })
       .then(({ data }) => {

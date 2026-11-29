@@ -1,3 +1,4 @@
+import { OrgSwitcher } from "@/components/OrgSwitcher";
 import { useState, type ComponentType } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Menu, LogOut, Sun, Moon, ExternalLink, type LucideProps } from "lucide-react";
@@ -130,6 +131,7 @@ export default function DashboardShell({
               </SheetContent>
             </Sheet>
             <Badge variant="secondary" className="font-medium">{roleLabel}</Badge>
+            <OrgSwitcher />
             {user?.email && (
               <span className="hidden sm:inline text-sm text-muted-foreground truncate">{user.email}</span>
             )}

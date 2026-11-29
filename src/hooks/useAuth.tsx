@@ -2,6 +2,23 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, Re
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+export type OrgRole =
+  | "owner" | "admin" | "manager" | "organizer"
+  | "staff" | "scorer" | "referee" | "media" | "volunteer" | "viewer";
+
+export interface OrgMembership {
+  id: string;
+  name: string;
+  role: OrgRole;
+}
+
+/** Roles that run an organisation (create/edit/publish tournaments). */
+export const MANAGER_ROLES: OrgRole[] = ["owner", "admin", "manager", "organizer"];
+/** Roles that reach the organiser dashboard with limited, scoped tools. */
+export const STAFF_ROLES: OrgRole[] = ["staff", "scorer", "referee", "media", "volunteer"];
+
+const ORG_KEY = "sportified.activeOrg";
+
 interface AuthCtx {
   user: User | null;
   session: Session | null;
@@ -11,8 +28,12 @@ interface AuthCtx {
   isSuperAdmin: boolean;
   /** The organization this user can manage (owned, or organizer/staff member). */
   managedOrgId: string | null;
-  /** The user's role within their managed organization, if a member. */
-  orgRole: "owner" | "organizer" | "staff" | "viewer" | null;
+  /** The user's role within the selected organization, if a member. */
+  orgRole: OrgRole | null;
+  /** Every organization the user belongs to (owned or member). */
+  organizations: OrgMembership[];
+  /** Switch the active organization (UI scope only — access is enforced by the database). */
+  selectOrg: (orgId: string) => void;
   /** True if the user can reach the control center (super admin or org manager). */
   canManage: boolean;
   loading: boolean;
@@ -27,6 +48,8 @@ const Ctx = createContext<AuthCtx>({
   isSuperAdmin: false,
   managedOrgId: null,
   orgRole: null,
+  organizations: [],
+  selectOrg: () => {},
   canManage: false,
   loading: true,
   signOut: async () => {},
@@ -39,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [managedOrgId, setManagedOrgId] = useState<string | null>(null);
   const [orgRole, setOrgRole] = useState<AuthCtx["orgRole"]>(null);
+  const [organizations, setOrganizations] = useState<OrgMembership[]>([]);
   const [loading, setLoading] = useState(true);
   const userIdRef = useRef<string | null>(null);
 
@@ -47,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAdmin(false);
       setManagedOrgId(null);
       setOrgRole(null);
+      setOrganizations([]);
       return;
     }
 
@@ -59,37 +84,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
     setIsAdmin(!!roleRow);
 
-    // Organization the user owns (preferred) …
-    const { data: owned } = await supabase
-      .from("organizations")
-      .select("id")
-      .eq("owner_id", uid)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    if (owned?.id) {
-      setManagedOrgId(owned.id);
-      setOrgRole("owner");
-      return;
+    const [{ data: owned }, { data: memberships }] = await Promise.all([
+      supabase.from("organizations").select("id,name").eq("owner_id", uid).order("created_at"),
+      supabase
+        .from("organization_members")
+        .select("organization_id, role, organizations:organization_id(name)")
+        .eq("user_id", uid)
+        .order("created_at"),
+    ]);
+    const list: OrgMembership[] = (owned ?? []).map((o) => ({ id: o.id, name: o.name, role: "owner" as OrgRole }));
+    for (const m of memberships ?? []) {
+      if (list.some((o) => o.id === m.organization_id)) continue;
+      const name = (m as unknown as { organizations?: { name?: string } }).organizations?.name ?? "Organisation";
+      list.push({ id: m.organization_id, name, role: m.role as OrgRole });
     }
-
-    // … otherwise a membership.
-    const { data: membership } = await supabase
-      .from("organization_members")
-      .select("organization_id, role")
-      .eq("user_id", uid)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    if (membership?.organization_id) {
-      setManagedOrgId(membership.organization_id);
-      setOrgRole((membership.role as AuthCtx["orgRole"]) ?? "viewer");
-    } else {
-      setManagedOrgId(null);
-      setOrgRole(null);
-    }
+    setOrganizations(list);
+    const stored = typeof window !== "undefined" ? window.localStorage.getItem(ORG_KEY) : null;
+    const active = list.find((o) => o.id === stored) ?? list[0] ?? null;
+    setManagedOrgId(active?.id ?? null);
+    setOrgRole(active?.role ?? null);
   }, []);
 
   const refreshRole = useCallback(async () => {
@@ -135,7 +148,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   };
 
-  const isManager = orgRole === "owner" || orgRole === "organizer" || orgRole === "staff";
+  const selectOrg = useCallback(
+    (orgId: string) => {
+      const next = organizations.find((o) => o.id === orgId);
+      if (!next) return;
+      window.localStorage.setItem(ORG_KEY, orgId);
+      setManagedOrgId(next.id);
+      setOrgRole(next.role);
+    },
+    [organizations],
+  );
+
+  // Staff reach the dashboard too; the database limits what each role can change.
+  const isManager = !!orgRole && (MANAGER_ROLES.includes(orgRole) || STAFF_ROLES.includes(orgRole));
   const canManage = isAdmin || isManager;
 
   return (
@@ -147,6 +172,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isSuperAdmin: isAdmin,
         managedOrgId,
         orgRole,
+        organizations,
+        selectOrg,
         canManage,
         loading,
         signOut,

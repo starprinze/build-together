@@ -120,37 +120,55 @@ export type Database = {
       }
       events: {
         Row: {
+          archived_at: string | null
+          cover_url: string | null
           created_at: string
+          description: string | null
           end_date: string
           format: Database["public"]["Enums"]["fixture_format"]
           id: string
+          is_featured: boolean
+          is_published: boolean
           name: string
           organization_id: string | null
           sport: string
           start_date: string
           status: Database["public"]["Enums"]["event_status"]
+          venue: string | null
         }
         Insert: {
+          archived_at?: string | null
+          cover_url?: string | null
           created_at?: string
+          description?: string | null
           end_date: string
           format?: Database["public"]["Enums"]["fixture_format"]
           id?: string
+          is_featured?: boolean
+          is_published?: boolean
           name: string
           organization_id?: string | null
           sport: string
           start_date: string
           status?: Database["public"]["Enums"]["event_status"]
+          venue?: string | null
         }
         Update: {
+          archived_at?: string | null
+          cover_url?: string | null
           created_at?: string
+          description?: string | null
           end_date?: string
           format?: Database["public"]["Enums"]["fixture_format"]
           id?: string
+          is_featured?: boolean
+          is_published?: boolean
           name?: string
           organization_id?: string | null
           sport?: string
           start_date?: string
           status?: Database["public"]["Enums"]["event_status"]
+          venue?: string | null
         }
         Relationships: [
           {
@@ -196,6 +214,63 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_streams: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          embed_url: string
+          event_id: string
+          id: string
+          match_id: string | null
+          provider: string
+          sort_order: number
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          embed_url: string
+          event_id: string
+          id?: string
+          match_id?: string | null
+          provider?: string
+          sort_order?: number
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          embed_url?: string
+          event_id?: string
+          id?: string
+          match_id?: string | null
+          provider?: string
+          sort_order?: number
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_streams_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_streams_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
             referencedColumns: ["id"]
           },
         ]
@@ -693,9 +768,11 @@ export type Database = {
     Views: {
       event_leaderboard: {
         Row: {
+          accuracy: number | null
           correct_predictions: number | null
           event_id: string | null
           total_points: number | null
+          total_predictions: number | null
           user_id: string | null
           username: string | null
         }
@@ -715,7 +792,11 @@ export type Database = {
       can_manage_event: { Args: { _event_id: string }; Returns: boolean }
       can_manage_org: { Args: { _org_id: string }; Returns: boolean }
       can_predict: { Args: { _match_id: string }; Returns: boolean }
-      claim_first_admin: { Args: never; Returns: boolean }
+      can_staff_event: {
+        Args: { _event_id: string; _roles?: string[] }
+        Returns: boolean
+      }
+      event_is_public: { Args: { _event_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -725,6 +806,10 @@ export type Database = {
       }
       is_org_member: { Args: { _org_id: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
+      org_role_in: {
+        Args: { _org_id: string; _roles: string[] }
+        Returns: boolean
+      }
       owns_organization: { Args: { _org_id: string }; Returns: boolean }
       predictions_revealed: { Args: { _match_id: string }; Returns: boolean }
     }
@@ -760,6 +845,10 @@ export type Database = {
         | "referee"
         | "media"
         | "volunteer"
+        | "owner"
+        | "admin"
+        | "manager"
+        | "scorer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -920,6 +1009,10 @@ export const Constants = {
         "referee",
         "media",
         "volunteer",
+        "owner",
+        "admin",
+        "manager",
+        "scorer",
       ],
     },
   },

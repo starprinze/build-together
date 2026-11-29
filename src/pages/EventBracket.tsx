@@ -15,6 +15,7 @@ import { MatchTimeline } from "@/components/MatchTimeline";
 import { MatchReactions } from "@/components/MatchReactions";
 import { MatchPrediction } from "@/components/MatchPrediction";
 import { EventLeaderboard } from "@/components/EventLeaderboard";
+import { LiveStreamEmbeds } from "@/components/LiveStreams";
 import { computeStandings } from "@/lib/standings";
 import { getSportProfile } from "@/lib/sports";
 import { lazyWithRetry } from "@/lib/moduleLoadRecovery";
@@ -174,6 +175,7 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
           </Button>
         </div>
       </div>
+      <LiveStreamEmbeds eventId={event.id} />
       {champion && (
         <Card className="px-5 py-4 mb-6 bg-gradient-court text-primary-foreground shadow-court flex items-center gap-3">
           <Trophy className="h-7 w-7" />

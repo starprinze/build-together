@@ -6,19 +6,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Trophy, ShieldCheck } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAdmin, refreshRole } = useAuth();
+  const { refreshRole } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [adminExists, setAdminExists] = useState<boolean | null>(null);
-  const [claiming, setClaiming] = useState(false);
   const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
   const explicitRedirect = searchParams.get("redirect");
   const redirectTo = explicitRedirect || "/profile";
@@ -45,15 +43,6 @@ export default function Login() {
   useEffect(() => {
     setMode(searchParams.get("mode") === "signup" ? "signup" : "signin");
   }, [searchParams]);
-
-  const refreshAdminExists = async () => {
-    const { data, error } = await supabase.rpc("admin_exists");
-    if (!error) setAdminExists(!!data);
-  };
-
-  useEffect(() => {
-    refreshAdminExists();
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,12 +72,6 @@ export default function Login() {
             }
           }
 
-          const { data } = await supabase.rpc("admin_exists");
-          if (!data) {
-            setAdminExists(false);
-            return;
-          }
-
           toast.error("This account does not have organizer access.");
           navigate(redirectTo, { replace: true });
           return;
@@ -103,7 +86,7 @@ export default function Login() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("Account created. You can sign in now.");
+        toast.success("Account created. Check your email to confirm it, then sign in.");
         setMode("signin");
       }
     } catch (err: any) {
@@ -113,28 +96,6 @@ export default function Login() {
     }
   };
 
-  const claimFirstAdmin = async () => {
-    setClaiming(true);
-    try {
-      const { data, error } = await supabase.rpc("claim_first_admin");
-      if (error) throw error;
-      if (data === true) {
-        await refreshRole();
-        toast.success("You are now the first admin");
-        navigate("/super-admin");
-      } else {
-        toast.info("An admin already exists. Ask them to grant you access.");
-        await refreshAdminExists();
-      }
-    } catch (err: any) {
-      toast.error(err.message ?? "Could not claim admin");
-    } finally {
-      setClaiming(false);
-    }
-  };
-
-  const showBootstrap = !!user && !isAdmin && adminExists === false;
-
   return (
     <div className="container py-16 max-w-md">
       <Link to="/" className="flex items-center justify-center gap-2 mb-8 font-display font-bold text-xl">
@@ -143,23 +104,6 @@ export default function Login() {
         </span>
         Sportified
       </Link>
-
-      {showBootstrap && (
-        <Card className="p-6 mb-6 border-primary/40 shadow-elevated">
-          <div className="flex items-center gap-2 mb-2">
-            <ShieldCheck className="h-5 w-5 text-primary" />
-            <h2 className="font-display font-bold text-lg">Claim first admin</h2>
-          </div>
-          <p className="text-sm text-muted-foreground mb-4">
-            No admin account exists yet. As the signed-in user{" "}
-            <span className="font-medium text-foreground">{user?.email}</span>, you
-            can claim the admin role now. This option disappears once an admin exists.
-          </p>
-          <Button onClick={claimFirstAdmin} disabled={claiming} className="w-full shadow-court">
-            {claiming ? "Claiming…" : "Make me the first admin"}
-          </Button>
-        </Card>
-      )}
 
       <Card className="p-8 shadow-elevated">
         <h1 className="text-2xl font-display font-bold mb-1">
@@ -177,9 +121,7 @@ export default function Login() {
               ? "Sign in with an organizer-approved account to manage events, teams, and fixtures."
               : "Sign in to make predictions, track your history, and climb the leaderboard."
             : adminMode
-              ? adminExists === false
-                ? "After signing up, sign in and claim the first organizer role."
-                : "After signing up, ask an existing organizer to grant you access."
+              ? "After signing up, create your organisation or ask an organiser to invite you."
               : "Create an account to start predicting and compete for points."}
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">

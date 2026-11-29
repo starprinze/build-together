@@ -93,6 +93,7 @@ export default function Index() {
         supabase
           .from("events")
           .select("id,name,sport,start_date,end_date,status")
+          .eq("is_published", true)
           .neq("status", "archived")
           .order("start_date", { ascending: false }),
         supabase
@@ -115,11 +116,7 @@ export default function Index() {
           .eq("status", "completed")
           .order("created_at", { ascending: false })
           .limit(4),
-        supabase
-          .from("event_leaderboard" as never)
-          .select("user_id,username,total_points")
-          .order("total_points", { ascending: false })
-          .limit(5),
+        Promise.resolve({ data: [] as LeaderRow[] }),
         supabase
           .from("event_photos")
           .select("id,event_id,url,thumbnail_url,caption,media_type")
@@ -133,7 +130,21 @@ export default function Index() {
       setLiveMatches(((liveRes.data as unknown) as MatchRow[]) ?? []);
       setUpcomingMatches(((upRes.data as unknown) as MatchRow[]) ?? []);
       setRecentResults(((doneRes.data as unknown) as MatchRow[]) ?? []);
-      setTopPlayers((lbRes.data as unknown as LeaderRow[]) ?? []);
+      // Leaderboards are per tournament: show the top predictors of the
+      // most relevant published tournament only (ongoing first).
+      const evs = (evRes.data as Event[]) ?? [];
+      const spotlight = evs.find((e) => e.status === "ongoing") ?? evs[0];
+      if (spotlight) {
+        const { data: lb } = await supabase
+          .from("event_leaderboard")
+          .select("user_id,username,total_points")
+          .eq("event_id", spotlight.id)
+          .order("total_points", { ascending: false })
+          .limit(5);
+        if (cancelled) return;
+        setTopPlayers((lb as unknown as LeaderRow[]) ?? []);
+      }
+      void lbRes;
       setHighlights(((hlRes.data as unknown) as Highlight[]) ?? []);
       setLoading(false);
     })();

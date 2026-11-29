@@ -38,6 +38,7 @@ interface Event {
   end_date: string;
   status: "upcoming" | "ongoing" | "completed" | "archived";
   format: FixtureFormat;
+  is_published: boolean;
 }
 
 const FORMAT_LABELS: Record<FixtureFormat, string> = {
@@ -96,7 +97,7 @@ export default function AdminEvents() {
   const load = async () => {
     let query = supabase
       .from("events")
-      .select("*")
+      .select("id,name,sport,start_date,end_date,status,format,is_published")
       .order("start_date", { ascending: false });
     // Organizers only see events that belong to their organization.
     if (!isSuperAdmin && managedOrgId) {
@@ -147,11 +148,21 @@ export default function AdminEvents() {
   };
 
   const handleArchive = async (ev: Event) => {
+    if (ev.status !== "archived" && !confirm(`Archive “${ev.name}”? It will be hidden from the public until restored.`)) return;
     const next = ev.status === "archived" ? "completed" : "archived";
     const { error } = await supabase.from("events").update({ status: next }).eq("id", ev.id);
     if (error) toast.error(error.message);
     else {
       toast.success(next === "archived" ? "Event archived" : "Event restored");
+      load();
+    }
+  };
+
+  const togglePublish = async (ev: Event) => {
+    const { error } = await supabase.from("events").update({ is_published: !ev.is_published }).eq("id", ev.id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(ev.is_published ? "Moved to draft — hidden from the public" : "Published — now visible to the public");
       load();
     }
   };
@@ -271,6 +282,9 @@ export default function AdminEvents() {
                 <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                   <h3 className="font-display font-semibold truncate">{ev.name}</h3>
                   <Badge variant="outline" className="text-xs">{ev.status}</Badge>
+                  <Badge className={ev.is_published ? "text-xs bg-success/15 text-success border-success/30" : "text-xs"} variant={ev.is_published ? "outline" : "secondary"}>
+                    {ev.is_published ? "Published" : "Draft"}
+                  </Badge>
                   <Badge variant="secondary" className="text-xs">{FORMAT_LABELS[ev.format ?? "single_elim"]}</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground truncate">
@@ -278,6 +292,11 @@ export default function AdminEvents() {
                 </p>
               </div>
               <div className="flex items-center gap-1 shrink-0">
+                {ev.status !== "archived" && (
+                  <Button variant={ev.is_published ? "ghost" : "default"} size="sm" onClick={() => togglePublish(ev)}>
+                    {ev.is_published ? "Unpublish" : "Publish"}
+                  </Button>
+                )}
                 <Button asChild variant="ghost" size="sm"><Link to={`/events/${ev.id}`}>View</Link></Button>
                 <Button variant="ghost" size="icon" onClick={() => openEdit(ev)} title="Edit">
                   <Pencil className="h-4 w-4" />

@@ -22,6 +22,7 @@ import {
   swapHomeAway,
   deleteFixture,
   setFixtureLock,
+  generateNextSwissRound,
   type FixtureFormat,
 } from "@/lib/bracket";
 import { BracketView, MatchRow } from "@/components/BracketView";
@@ -32,6 +33,7 @@ import { computeStandings } from "@/lib/standings";
 import { getSportProfile } from "@/lib/sports";
 import { StandingsTable } from "@/components/StandingsTable";
 import { GroupManager } from "@/components/GroupManager";
+import { StreamManager } from "@/components/StreamManager";
 
 interface Event { id: string; name: string; format: FixtureFormat; sport?: string }
 interface TeamOpt { id: string; name: string }
@@ -88,7 +90,7 @@ export default function AdminFixtures() {
 
   const handleGenerate = async () => {
     if (!eventId || !currentEvent) return;
-    if (matches.length && !confirm("This wipes existing fixtures. Continue?")) return;
+    if (matches.length && currentEvent.format !== "group_knockout" && !confirm("This replaces all unlocked fixtures. Locked fixtures are kept. Continue?")) return;
     setBusy(true);
     try {
       const { data: teams } = await supabase.from("teams").select("id").eq("event_id", eventId);
@@ -111,6 +113,20 @@ export default function AdminFixtures() {
       load();
     } catch (err: any) {
       toast.error(err.message);
+    }
+  };
+
+  const handleNextSwiss = async () => {
+    if (!eventId) return;
+    setBusy(true);
+    try {
+      const round = await generateNextSwissRound(eventId);
+      toast.success(`Swiss round ${round} paired from current standings`);
+      load();
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -238,8 +254,16 @@ export default function AdminFixtures() {
           </Select>
         </div>
         <Button onClick={handleGenerate} disabled={busy || !eventId} className="shadow-court">
-          <Sparkles className="h-4 w-4 mr-1" /> Generate fixtures
+          <Sparkles className="h-4 w-4 mr-1" />
+          {currentEvent?.format === "group_knockout"
+            ? matches.some((m) => m.bracket === "group") ? "Build knockout from groups" : "Generate group stage"
+            : "Generate fixtures"}
         </Button>
+        {currentEvent?.format === "swiss" && matches.length > 0 && (
+          <Button variant="outline" onClick={handleNextSwiss} disabled={busy}>
+            <Wand2 className="h-4 w-4 mr-1" /> Pair next Swiss round
+          </Button>
+        )}
         {eventId && (
           <Button variant={showEditor ? "secondary" : "outline"} onClick={() => setShowEditor((v) => !v)}>
             <Pencil className="h-4 w-4 mr-1" /> {showEditor ? "Hide editor" : "Fixture editor"}
@@ -268,6 +292,7 @@ export default function AdminFixtures() {
 
       {showEditor && (
         <>
+          <StreamManager eventId={eventId} />
           <GroupManager
             eventId={eventId}
             teams={teams}

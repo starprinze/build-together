@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { MatchRow } from "@/components/BracketView";
 import { computeStandings, type StandingRow } from "@/lib/standings";
-import { DEFAULT_SPORT_PROFILE, type SportProfile } from "@/lib/sports";
+import { DEFAULT_SPORT_PROFILE, getSportProfile, type SportProfile } from "@/lib/sports";
 
 // ============================================================================
 // Phase 3 — Group Stage engine
@@ -180,46 +180,58 @@ type SeededMatch = {
   label: string | null;
 };
 
-function seedQualifiedTeams(groups: GroupRow[], standingsByGroup: Record<string, StandingRow[]>) {
-  const rankedGroups = groups
+export function seedQualifiedTeams(groups: GroupRow[], standingsByGroup: Record<string, StandingRow[]>) {
+  const ranked = groups
     .slice()
-    .sort((a, b) => a.sort_order - b.sort_order)
-    .map((group) => (standingsByGroup[group.id] ?? []).slice(0, group.qualify_count));
-  const seeded: string[] = [];
-  const maxPosition = Math.max(0, ...rankedGroups.map((rows) => rows.length));
-
-  // Cross-pair group positions (A1-B2, B1-A2, …), which prevents the top
-  // seeds from the same group meeting before the final whenever possible.
-  for (let position = 0; position < maxPosition; position += 1) {
-    for (let groupIndex = 0; groupIndex < rankedGroups.length; groupIndex += 1) {
-      const source = rankedGroups[groupIndex]?.[position];
-      if (!source) continue;
-      const opponentGroup = rankedGroups.length > 1
-        ? (groupIndex + 1) % rankedGroups.length
-        : groupIndex;
-      const opponent = rankedGroups[opponentGroup]?.[position + (position % 2 === 0 ? 1 : -1)];
-      if (opponent) {
-        seeded.push(source.teamId, opponent.teamId);
-        rankedGroups[groupIndex].splice(position, 1);
-        rankedGroups[opponentGroup].splice(position + (position % 2 === 0 ? 1 : -1), 1);
-      } else {
-        seeded.push(source.teamId);
-        rankedGroups[groupIndex].splice(position, 1);
-      }
+    .sort((x, y) => x.sort_order - y.sort_order)
+    .map((g) => (standingsByGroup[g.id] ?? []).slice(0, Math.max(0, g.qualify_count)).map((r) => r.teamId));
+  const n = ranked.length;
+  if (n === 0) return [];
+  // Cross-seed: each group winner meets the runner-up of the next group
+  // (A1 v B2, B1 v A2 …). Even-indexed groups fill the top half and odd ones
+  // the bottom half, so two group winners can only meet in the final.
+  const top: string[] = [];
+  const bottom: string[] = [];
+  const used = new Set<string>();
+  ranked.forEach((rows, i) => {
+    const winner = rows[0];
+    const runner = n > 1 ? ranked[(i + 1) % n][1] : rows[1];
+    if (!winner) return;
+    const half = i % 2 === 0 ? top : bottom;
+    half.push(winner);
+    used.add(winner);
+    if (runner && !used.has(runner)) {
+      half.push(runner);
+      used.add(runner);
     }
-  }
-  return Array.from(new Set(seeded));
+  });
+  const rest = ranked.flatMap((rows) => rows.slice(2)).filter((t) => !used.has(t));
+  return [...top, ...bottom, ...rest];
 }
 
-function knockoutRows(eventId: string, teamIds: string[]): SeededMatch[] {
+function knockoutLabel(round: number, rounds: number, matchNumber: number): string | null {
+  const fromEnd = rounds - round;
+  if (fromEnd === 0) return "Final";
+  if (fromEnd === 1) return `SF ${matchNumber}`;
+  if (fromEnd === 2) return `QF ${matchNumber}`;
+  return null;
+}
+
+export function knockoutRows(eventId: string, teamIds: string[]): SeededMatch[] {
   const size = 2 ** Math.ceil(Math.log2(Math.max(2, teamIds.length)));
-  const slots = [...teamIds, ...Array(size - teamIds.length).fill(null)];
   const rows: SeededMatch[] = [];
   const rounds = Math.log2(size);
+  // Keep the seeded pairs, then split pairs from the bottom into byes until
+  // the first round is full — never a bye-vs-bye fixture.
+  const pairs: Array<[string | null, string | null]> = [];
+  for (let i = 0; i < teamIds.length; i += 2) pairs.push([teamIds[i], teamIds[i + 1] ?? null]);
+  for (let i = pairs.length - 1; pairs.length < size / 2 && i >= 0; i -= 1) {
+    const [x, y] = pairs[i];
+    if (x && y) pairs.splice(i, 1, [x, null], [y, null]);
+  }
 
   for (let i = 0; i < size / 2; i += 1) {
-    const a = slots[i * 2] ?? null;
-    const b = slots[i * 2 + 1] ?? null;
+    const [a, b] = pairs[i] ?? [null, null];
     const winner = a && !b ? a : b && !a ? b : null;
     rows.push({
       event_id: eventId,
@@ -230,7 +242,7 @@ function knockoutRows(eventId: string, teamIds: string[]): SeededMatch[] {
       winner_id: winner,
       status: winner ? "bye" : "pending",
       bracket: "knockout",
-      label: `QF ${i + 1}`,
+      label: knockoutLabel(1, rounds, i + 1),
     });
   }
   for (let round = 2; round <= rounds; round += 1) {
@@ -245,7 +257,7 @@ function knockoutRows(eventId: string, teamIds: string[]): SeededMatch[] {
         winner_id: null,
         status: "pending",
         bracket: "knockout",
-        label: round === rounds ? "Final" : round === rounds - 1 ? `SF ${matchNumber}` : null,
+        label: knockoutLabel(round, rounds, matchNumber),
       });
     }
   }
@@ -297,7 +309,8 @@ export async function generateGroupPhase(eventId: string, teamIds: string[]) {
     return generateGroupStage(eventId, assignments);
   }
 
-  const profile = DEFAULT_SPORT_PROFILE;
+  const { data: ev } = await supabase.from("events").select("sport").eq("id", eventId).maybeSingle();
+  const profile = getSportProfile(ev?.sport);
   const standingsByGroup: Record<string, StandingRow[]> = {};
   groups.forEach((group) => {
     standingsByGroup[group.id] = groupStandings(
@@ -318,4 +331,10 @@ export async function generateGroupPhase(eventId: string, teamIds: string[]) {
   const rows = knockoutRows(eventId, qualified);
   const { error: insertError } = await supabase.from("matches").insert(rows);
   if (insertError) throw insertError;
+  const { advanceWinner } = await import("@/lib/bracket");
+  for (const r of rows) {
+    if (r.round === 1 && r.winner_id) {
+      await advanceWinner(eventId, 1, r.match_number, r.winner_id, "knockout");
+    }
+  }
 }

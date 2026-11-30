@@ -331,6 +331,7 @@ export type Database = {
           bracket: string
           created_at: string
           event_id: string
+          generated: boolean
           group_id: string | null
           id: string
           label: string | null
@@ -354,6 +355,7 @@ export type Database = {
           bracket?: string
           created_at?: string
           event_id: string
+          generated?: boolean
           group_id?: string | null
           id?: string
           label?: string | null
@@ -377,6 +379,7 @@ export type Database = {
           bracket?: string
           created_at?: string
           event_id?: string
+          generated?: boolean
           group_id?: string | null
           id?: string
           label?: string | null

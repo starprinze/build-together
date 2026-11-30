@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Sparkles, RotateCcw, FileDown, FileText, Wand2, Clock, Plus, Lock, Unlock, ArrowLeftRight, Trash2, MapPin, Pencil } from "lucide-react";
 import {
   generateFixtures,
+  ManualFixturesError,
   resetFixtures,
   submitScore,
   startMatch,
@@ -90,12 +91,20 @@ export default function AdminFixtures() {
 
   const handleGenerate = async () => {
     if (!eventId || !currentEvent) return;
-    if (matches.length && currentEvent.format !== "group_knockout" && !confirm("This replaces all unlocked fixtures. Locked fixtures are kept. Continue?")) return;
+    if (matches.length && currentEvent.format !== "group_knockout" && !confirm("Regenerate auto-generated fixtures? Locked and manually created fixtures are kept.")) return;
     setBusy(true);
     try {
       const { data: teams } = await supabase.from("teams").select("id").eq("event_id", eventId);
       if (!teams || teams.length < 2) throw new Error("Register at least 2 teams first");
-      await generateFixtures(eventId, teams.map((t) => t.id), currentEvent.format ?? "single_elim");
+      const ids = teams.map((t) => t.id);
+      const format = currentEvent.format ?? "single_elim";
+      try {
+        await generateFixtures(eventId, ids, format);
+      } catch (e) {
+        if (!(e instanceof ManualFixturesError)) throw e;
+        if (!confirm(`${e.count} manually created fixture(s) would be permanently deleted and replaced. This cannot be undone. Replace them?`)) return;
+        await generateFixtures(eventId, ids, format, { replaceManual: true });
+      }
       toast.success("Fixtures generated");
       load();
     } catch (err: any) {
@@ -106,9 +115,9 @@ export default function AdminFixtures() {
   };
 
   const handleReset = async () => {
-    if (!eventId || !confirm("Clear all fixtures for this event?")) return;
+    if (!eventId || !currentEvent || !confirm("Clear auto-generated fixtures? Locked and manual fixtures are kept.")) return;
     try {
-      await resetFixtures(eventId);
+      await resetFixtures(eventId, currentEvent.format ?? "single_elim");
       toast.success("Cleared");
       load();
     } catch (err: any) {

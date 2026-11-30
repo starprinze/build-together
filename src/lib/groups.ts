@@ -104,14 +104,22 @@ function roundRobinPairs(teamIds: string[]): Array<[string, string]> {
 export async function generateGroupStage(
   eventId: string,
   assignments: Record<string, string[]>,
+  opts: { replaceManual?: boolean } = {},
 ) {
-  // Clear existing unlocked group-stage matches for this event.
-  await supabase
+  // Only generated, unlocked group fixtures are replaced; manual ones need confirmation.
+  const { data: existing, error: readErr } = await supabase
     .from("matches")
-    .delete()
+    .select("id,bracket,locked,generated")
     .eq("event_id", eventId)
-    .eq("bracket", "group")
-    .eq("locked", false);
+    .eq("bracket", "group");
+  if (readErr) throw readErr;
+  const { planRegeneration, ManualFixturesError } = await import("@/lib/bracket");
+  const plan = planRegeneration((existing ?? []) as never, ["group"], !!opts.replaceManual);
+  if (plan.manualConflicts.length) throw new ManualFixturesError(plan.manualConflicts.length);
+  if (plan.deleteIds.length) {
+    const { error: delErr } = await supabase.from("matches").delete().in("id", plan.deleteIds);
+    if (delErr) throw delErr;
+  }
 
   const rows: Array<{
     event_id: string;
@@ -122,6 +130,7 @@ export async function generateGroupStage(
     team_b_id: string;
     status: "pending";
     bracket: string;
+    generated: boolean;
   }> = [];
   for (const [groupId, teamIds] of Object.entries(assignments)) {
     if (teamIds.length < 2) continue;
@@ -136,6 +145,7 @@ export async function generateGroupStage(
         team_b_id: b,
         status: "pending",
         bracket: "group",
+        generated: true,
       });
     });
   }
@@ -266,7 +276,7 @@ export function knockoutRows(eventId: string, teamIds: string[]): SeededMatch[] 
 
 /** Generate group fixtures first, then seed a connected knockout once all
  * group matches are complete. Existing manual or locked fixtures are kept. */
-export async function generateGroupPhase(eventId: string, teamIds: string[]) {
+export async function generateGroupPhase(eventId: string, teamIds: string[], opts: { replaceManual?: boolean } = {}) {
   const groups = await listGroups(eventId);
   if (groups.length === 0) {
     const split = Math.ceil(teamIds.length / 2);
@@ -277,7 +287,7 @@ export async function generateGroupPhase(eventId: string, teamIds: string[]) {
     return generateGroupStage(eventId, {
       [created[0].id]: teamIds.slice(0, split),
       [created[1].id]: teamIds.slice(split),
-    });
+    }, opts);
   }
 
   const { data: groupMatches, error } = await supabase
@@ -306,7 +316,7 @@ export async function generateGroupPhase(eventId: string, teamIds: string[]) {
       const group = groups[index % groups.length];
       assignments[group.id].push(teamId);
     });
-    return generateGroupStage(eventId, assignments);
+    return generateGroupStage(eventId, assignments, opts);
   }
 
   const { data: ev } = await supabase.from("events").select("sport").eq("id", eventId).maybeSingle();
@@ -321,15 +331,17 @@ export async function generateGroupPhase(eventId: string, teamIds: string[]) {
   const qualified = seedQualifiedTeams(groups, standingsByGroup);
   if (qualified.length < 2) throw new Error("At least two qualified teams are required for the knockout stage");
 
-  const { data: existingKnockout } = await supabase
+  const { data: existingKnockout, error: koErr } = await supabase
     .from("matches")
     .select("id")
     .eq("event_id", eventId)
     .eq("bracket", "knockout");
+  if (koErr) throw koErr;
+  // Idempotent: any existing knockout fixture (manual or generated) is kept.
   if (existingKnockout && existingKnockout.length > 0) return;
 
   const rows = knockoutRows(eventId, qualified);
-  const { error: insertError } = await supabase.from("matches").insert(rows);
+  const { error: insertError } = await supabase.from("matches").insert(rows.map((r) => ({ ...r, generated: true })));
   if (insertError) throw insertError;
   const { advanceWinner } = await import("@/lib/bracket");
   for (const r of rows) {

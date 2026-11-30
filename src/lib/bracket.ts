@@ -36,27 +36,71 @@ interface Row {
   bracket?: string;
 }
 
+/** Brackets each generator owns. Regeneration only touches these. */
+export function bracketsForFormat(format: FixtureFormat): string[] {
+  if (format === "double_elim") return ["winners", "losers", "grand_final"];
+  if (format === "group_knockout") return ["group", "knockout"];
+  if (format === "custom") return [];
+  return ["main"];
+}
+
+export interface ExistingFixture { id: string; bracket: string | null; locked: boolean; generated: boolean }
+
+/** Pure plan: which fixtures regeneration may delete, and which manual ones block it. */
+export function planRegeneration(
+  existing: ExistingFixture[],
+  brackets: string[],
+  replaceManual = false,
+): { deleteIds: string[]; manualConflicts: string[] } {
+  const scoped = existing.filter((m) => !m.locked && brackets.includes(m.bracket ?? "main"));
+  const manual = scoped.filter((m) => !m.generated).map((m) => m.id);
+  const generated = scoped.filter((m) => m.generated).map((m) => m.id);
+  return {
+    deleteIds: replaceManual ? [...generated, ...manual] : generated,
+    manualConflicts: replaceManual ? [] : manual,
+  };
+}
+
+export class ManualFixturesError extends Error {
+  constructor(public count: number) {
+    super(`${count} manual fixture(s) would be replaced. Confirm a destructive replacement to continue.`);
+  }
+}
+
+async function clearGenerated(eventId: string, brackets: string[], replaceManual: boolean) {
+  if (brackets.length === 0) return;
+  const { data, error } = await supabase
+    .from("matches")
+    .select("id,bracket,locked,generated")
+    .eq("event_id", eventId);
+  if (error) throw error;
+  const plan = planRegeneration((data ?? []) as ExistingFixture[], brackets, replaceManual);
+  if (plan.manualConflicts.length > 0) throw new ManualFixturesError(plan.manualConflicts.length);
+  if (plan.deleteIds.length === 0) return;
+  const { error: delErr } = await supabase.from("matches").delete().in("id", plan.deleteIds);
+  if (delErr) throw delErr;
+}
+
 export async function generateFixtures(
   eventId: string,
   teamIds: string[],
   format: FixtureFormat = "single_elim",
+  opts: { replaceManual?: boolean } = {},
 ) {
   if (teamIds.length < 2) throw new Error("Need at least 2 teams");
+  if (format === "double_elim") {
+    throw new Error("Double elimination is not available yet (losers-bracket routing is incomplete).");
+  }
 
-  // Explicit regeneration only replaces unlocked fixtures. Locked/manual
-  // fixtures remain authoritative and are never silently removed.
+  // Only previously generated, unlocked fixtures in this format's brackets are
+  // replaced. Manual fixtures block regeneration unless explicitly confirmed.
   if (format === "group_knockout") {
     const { generateGroupPhase } = await import("@/lib/groups");
-    await generateGroupPhase(eventId, teamIds);
+    await generateGroupPhase(eventId, teamIds, opts);
     return;
   }
 
-  const { error: clearError } = await supabase
-    .from("matches")
-    .delete()
-    .eq("event_id", eventId)
-    .eq("locked", false);
-  if (clearError) throw clearError;
+  await clearGenerated(eventId, bracketsForFormat(format), !!opts.replaceManual);
 
   const shuffled = shuffle(teamIds);
   let rows: Row[] = [];
@@ -74,8 +118,10 @@ export async function generateFixtures(
     rows = [];
   }
 
-  const { error } = await supabase.from("matches").insert(rows);
-  if (error) throw error;
+  if (rows.length > 0) {
+    const { error } = await supabase.from("matches").insert(rows.map((r) => ({ ...r, generated: true })));
+    if (error) throw error;
+  }
 
   if (format === "single_elim") {
     const totalRounds = Math.log2(nextPowerOfTwo(shuffled.length));
@@ -546,14 +592,9 @@ export async function cancelMatch(matchId: string) {
   if (error) throw error;
 }
 
-export async function resetFixtures(eventId: string) {
-  // Preserve locked fixtures; only clear the rest.
-  const { error } = await supabase
-    .from("matches")
-    .delete()
-    .eq("event_id", eventId)
-    .eq("locked", false);
-  if (error) throw error;
+export async function resetFixtures(eventId: string, format: FixtureFormat = "single_elim", opts: { replaceManual?: boolean } = {}) {
+  // Locked fixtures are always kept; manual ones only with explicit confirmation.
+  await clearGenerated(eventId, bracketsForFormat(format), !!opts.replaceManual);
 }
 
 // ============================================================================
@@ -757,6 +798,7 @@ export async function generateNextSwissRound(eventId: string) {
     winner_id: b ? null : a,
     status: (b ? "pending" : "bye") as "pending" | "bye",
     bracket: "main",
+    generated: true,
   }));
 
   const { error } = await supabase.from("matches").insert(insertRows);

@@ -29,6 +29,7 @@ import {
   type MatchStatus,
 } from "@/lib/matchLifecycle";
 import { finishMatch as finalizeMatch } from "@/lib/bracket";
+import { PageHeader } from "@/components/sport/PageHeader";
 
 interface TeamRef {
   id: string;
@@ -170,19 +171,7 @@ export default function OrgLiveControl() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-xl font-display font-bold flex items-center gap-2">
-            <Radio className="h-5 w-5 text-destructive" /> Live Control
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Set matches live, update scores, finish matches.
-          </p>
-        </div>
-        <Button variant="outline" size="sm" onClick={load} disabled={fetching}>
-          <RefreshCw className={cn("h-4 w-4 mr-1", fetching && "animate-spin")} /> Refresh
-        </Button>
-      </div>
+      <PageHeader eyebrow="Real-time match desk" title="Live control" description="Start fixtures, update scores and finish matches. Scores stay editable until you explicitly finish the match." actions={<Button variant="outline" size="sm" onClick={load} disabled={fetching}><RefreshCw className={cn(fetching && "animate-spin")} /> Refresh</Button>} />
 
       <Select value={eventId} onValueChange={setEventId}>
         <SelectTrigger className="w-full max-w-xs">
@@ -395,7 +384,7 @@ function MatchRow({
             isLive
               ? "bg-destructive/15 text-destructive border-destructive/30"
               : isDone
-                ? "bg-green-500/15 text-green-600 border-green-500/30"
+                ? "bg-success/15 text-success border-success/30"
                 : "bg-muted text-muted-foreground border-transparent"
           )}
         >
@@ -421,7 +410,7 @@ function MatchRow({
         {!isLive && !isDone && match.team_a && match.team_b && (
           <Button
             size="sm"
-            className="h-8 text-xs bg-green-500/15 text-green-600 border border-green-500/40 hover:bg-green-500/25"
+            className="h-9 border-success/40 bg-success/15 text-xs text-success hover:bg-success/25"
             onClick={() => onStatus(match, "live")}
             disabled={saving}
           >

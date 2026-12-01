@@ -36,9 +36,9 @@ export function FloatingDashboardButton() {
       aria-label={label}
       title={label}
       className={cn(
-        "fixed right-4 z-50 inline-flex items-center gap-2 rounded-full",
-        "bg-gradient-court text-primary-foreground shadow-court",
-        "px-4 py-3 text-sm font-semibold transition-transform hover:scale-105 active:scale-95",
+        "fixed right-4 z-50 inline-flex items-center gap-2 rounded-md border border-primary/40",
+        "bg-primary text-primary-foreground shadow-court",
+        "px-4 py-3 font-display text-sm font-semibold uppercase tracking-wide transition-colors hover:bg-primary/85",
         // Sit above the mobile bottom nav on small screens; normal offset on desktop.
         "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-6",
       )}

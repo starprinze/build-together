@@ -43,7 +43,7 @@ interface Event {
 
 const FORMAT_LABELS: Record<FixtureFormat, string> = {
   single_elim: "Single elimination",
-  double_elim: "Double elimination (not available yet)",
+  double_elim: "Double elimination",
   round_robin: "Round robin",
   league: "League (home & away)",
   group_knockout: "Group stage + knockout",
@@ -256,7 +256,7 @@ export default function AdminEvents() {
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {(Object.keys(FORMAT_LABELS) as FixtureFormat[]).map((k) => (
-                      <SelectItem key={k} value={k} disabled={k === "double_elim"}>{FORMAT_LABELS[k]}</SelectItem>
+                      <SelectItem key={k} value={k}>{FORMAT_LABELS[k]}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

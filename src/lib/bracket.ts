@@ -88,9 +88,6 @@ export async function generateFixtures(
   opts: { replaceManual?: boolean } = {},
 ) {
   if (teamIds.length < 2) throw new Error("Need at least 2 teams");
-  if (format === "double_elim") {
-    throw new Error("Double elimination is not available yet (losers-bracket routing is incomplete).");
-  }
 
   // Only previously generated, unlocked fixtures in this format's brackets are
   // replaced. Manual fixtures block regeneration unless explicitly confirmed.
@@ -238,7 +235,7 @@ function buildSwissRound1(eventId: string, teamIds: string[]): Row[] {
 // ---------- DOUBLE ELIMINATION ----------
 // Generates winners + losers + grand final scaffolding. Teams populate winners R1; advancement
 // is handled by advanceWinner which now also drops losers into the losers bracket.
-function buildDoubleElim(eventId: string, teamIds: string[]): Row[] {
+export function buildDoubleElim(eventId: string, teamIds: string[]): Row[] {
   const size = nextPowerOfTwo(teamIds.length);
   const wbRounds = Math.log2(size);
   const slots: (string | null)[] = [...teamIds, ...Array(size - teamIds.length).fill(null)];

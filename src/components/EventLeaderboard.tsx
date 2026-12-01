@@ -112,9 +112,9 @@ export function EventLeaderboard({ eventId, matchIds, preview = false }: Props) 
                         <Medal
                           className={cn(
                             "h-4 w-4 inline",
-                            i === 0 && "text-yellow-500",
-                            i === 1 && "text-zinc-400",
-                            i === 2 && "text-amber-700",
+                            i === 0 && "text-primary",
+                            i === 1 && "text-foreground",
+                            i === 2 && "text-muted-foreground",
                           )}
                         />
                       ) : (

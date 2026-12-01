@@ -1,177 +1,42 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Radio } from "lucide-react";
+import { Radio, CalendarClock, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
-
-interface MatchItem {
-  id: string;
-  event_id: string;
-  round: number;
-  match_number: number;
-  status: "pending" | "live" | "completed" | "cancelled" | "bye";
-  score_a: number | null;
-  score_b: number | null;
-  prediction_deadline: string | null;
-  team_a: { name: string } | null;
-  team_b: { name: string } | null;
-}
-
-const statusMeta: Record<MatchItem["status"], { label: string; cls: string }> = {
-  live: { label: "Live", cls: "bg-destructive/15 text-destructive border-destructive/30" },
-  pending: { label: "Upcoming", cls: "bg-muted text-muted-foreground border-transparent" },
-  completed: { label: "Finished", cls: "bg-primary/10 text-primary border-primary/30" },
-  cancelled: { label: "Cancelled", cls: "bg-muted text-muted-foreground border-transparent" },
-  bye: { label: "Bye", cls: "bg-muted text-muted-foreground border-transparent" },
-};
+import { PageHeader } from "@/components/sport/PageHeader";
+import { MatchCard, type PublicMatch } from "@/components/sport/MatchCard";
+import { EmptyState, LoadingCards } from "@/components/sport/States";
 
 export default function Matches() {
-  const [matches, setMatches] = useState<MatchItem[]>([]);
+  const [matches, setMatches] = useState<PublicMatch[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    supabase
-      .from("matches")
-      .select(
-        "id,event_id,round,match_number,status,score_a,score_b,prediction_deadline,team_a:team_a_id(name),team_b:team_b_id(name)",
-      )
-      .in("status", ["live", "pending", "completed"])
-      .order("created_at", { ascending: false })
-      .limit(36)
-      .then(({ data }) => {
-        if (cancelled) return;
-        setMatches(((data as unknown) as MatchItem[]) ?? []);
-        setLoading(false);
-      });
-
-    const channel = supabase
-      .channel("matches-page")
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "matches" },
-        (payload) => {
-          const m = payload.new as MatchItem;
-          setMatches((curr) => curr.map((x) => (x.id === m.id ? { ...x, ...m } : x)));
-        },
-      )
-      .subscribe();
-
-    return () => {
-      cancelled = true;
-      supabase.removeChannel(channel);
-    };
+    supabase.from("matches").select("id,event_id,round,match_number,status,score_a,score_b,prediction_deadline,team_a:team_a_id(name),team_b:team_b_id(name)").in("status", ["live", "pending", "completed"]).order("created_at", { ascending: false }).limit(36).then(({ data, error: loadError }) => {
+      if (cancelled) return;
+      setMatches((data as unknown as PublicMatch[]) ?? []);
+      setError(!!loadError);
+      setLoading(false);
+    });
+    const channel = supabase.channel("matches-page").on("postgres_changes", { event: "UPDATE", schema: "public", table: "matches" }, (payload) => {
+      const match = payload.new as PublicMatch;
+      setMatches((current) => current.map((item) => item.id === match.id ? { ...item, ...match } : item));
+    }).subscribe();
+    return () => { cancelled = true; supabase.removeChannel(channel); };
   }, []);
 
-  const live = matches.filter((m) => m.status === "live");
-  const upcoming = matches.filter((m) => m.status === "pending");
-  const finished = matches.filter((m) => m.status === "completed");
+  const live = matches.filter((match) => match.status === "live");
+  const upcoming = matches.filter((match) => match.status === "pending");
+  const finished = matches.filter((match) => match.status === "completed");
 
   return (
-    <div className="container py-8 sm:py-12">
-      <div className="max-w-2xl mb-8">
-        <h1 className="text-3xl sm:text-4xl font-display font-bold">Matches</h1>
-        <p className="mt-2 text-muted-foreground">
-          Follow live games, upcoming kickoffs, and recent results.
-        </p>
-      </div>
-
-      {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-36 rounded-lg bg-muted animate-pulse" />
-          ))}
-        </div>
-      ) : matches.length === 0 ? (
-        <Card className="p-10 text-center text-muted-foreground">No matches available yet.</Card>
-      ) : (
-        <div className="space-y-10">
-          <Section
-            title="Live now"
-            icon={<Radio className="h-4 w-4 text-destructive" />}
-            items={live}
-            empty="No live matches right now."
-          />
-          <Section title="Upcoming" items={upcoming} empty="Nothing scheduled yet." />
-          <Section title="Recent results" items={finished} empty="No finished matches yet." />
-        </div>
-      )}
+    <div className="page-shell">
+      <PageHeader eyebrow="Scores as they happen" title="Match centre" description="Live action, upcoming kickoffs and recent results from every published tournament." actions={<div className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><span className="h-2 w-2 rounded-full bg-primary" /> Real-time updates</div>} />
+      {loading ? <LoadingCards /> : error ? <EmptyState icon={Radio} title="Scores unavailable" description="The match centre could not be loaded. Please try again shortly." /> : matches.length === 0 ? <EmptyState icon={CalendarClock} title="No fixtures yet" description="Published fixtures will appear here when tournaments are ready." /> : <div className="space-y-12"><MatchSection title="Live now" eyebrow="On the pitch" icon={Radio} items={live} empty="No matches are live right now." /><MatchSection title="Upcoming" eyebrow="Next up" icon={CalendarClock} items={upcoming} empty="No upcoming fixtures are available." /><MatchSection title="Recent results" eyebrow="Full time" icon={CheckCircle2} items={finished} empty="No finished matches yet." /></div>}
     </div>
   );
 }
 
-function Section({
-  title,
-  icon,
-  items,
-  empty,
-}: {
-  title: string;
-  icon?: React.ReactNode;
-  items: MatchItem[];
-  empty: string;
-}) {
-  return (
-    <div>
-      <h2 className="text-lg font-display font-bold mb-3 flex items-center gap-2">
-        {icon}
-        {title}
-        <span className="text-xs font-normal text-muted-foreground">({items.length})</span>
-      </h2>
-      {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{empty}</p>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((match) => {
-            const isLive = match.status === "live";
-            const meta = statusMeta[match.status];
-            return (
-              <Link key={match.id} to={`/events/${match.event_id}`}>
-                <Card
-                  className={cn(
-                    "p-5 h-full transition-all hover:-translate-y-0.5 hover:shadow-elevated",
-                    isLive && "ring-1 ring-destructive/40",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-3 mb-4">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Round {match.round} · #{match.match_number}
-                    </span>
-                    <Badge variant="outline" className={cn("text-[10px] uppercase", meta.cls)}>
-                      {isLive && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-destructive animate-pulse mr-1" />
-                      )}
-                      {meta.label}
-                    </Badge>
-                  </div>
-                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                    <span className="font-medium truncate text-sm">{match.team_a?.name ?? "TBD"}</span>
-                    {isLive || match.status === "completed" ? (
-                      <span className="font-display font-extrabold text-2xl tabular-nums">
-                        {match.score_a ?? 0}
-                        <span className="text-muted-foreground mx-1">–</span>
-                        {match.score_b ?? 0}
-                      </span>
-                    ) : (
-                      <span className="text-xs font-bold uppercase text-muted-foreground">vs</span>
-                    )}
-                    <span className="font-medium truncate text-sm text-right">
-                      {match.team_b?.name ?? "TBD"}
-                    </span>
-                  </div>
-                  {match.status === "pending" && match.prediction_deadline && (
-                    <p className="mt-3 text-xs text-muted-foreground">
-                      Predictions close {new Date(match.prediction_deadline).toLocaleString()}
-                    </p>
-                  )}
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
+function MatchSection({ title, eyebrow, icon: Icon, items, empty }: { title: string; eyebrow: string; icon: typeof Radio; items: PublicMatch[]; empty: string }) {
+  return <section><div className="mb-5 flex items-end justify-between border-b border-border pb-4"><div><p className="eyebrow mb-1">{eyebrow}</p><h2 className="section-title flex items-center gap-2"><Icon className="h-5 w-5 text-primary" />{title}</h2></div><span className="font-display text-2xl font-bold text-muted-foreground">{String(items.length).padStart(2, "0")}</span></div>{items.length === 0 ? <p className="rounded-lg border border-dashed border-border px-5 py-6 text-sm text-muted-foreground">{empty}</p> : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{items.map((match) => <MatchCard key={match.id} match={match} />)}</div>}</section>;
 }

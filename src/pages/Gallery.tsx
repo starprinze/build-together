@@ -1,82 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowUpRight, Camera, Images } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
-import { Camera } from "lucide-react";
+import { PageHeader } from "@/components/sport/PageHeader";
+import { EmptyState, LoadingCards } from "@/components/sport/States";
 
-interface EventRow {
-  id: string;
-  name: string;
-  start_date: string | null;
-  photo_count?: number;
-}
+interface EventRow { id: string; name: string; start_date: string | null; photo_count?: number }
 
 export default function Gallery() {
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
-
   useEffect(() => {
     (async () => {
-      const { data: evts } = await supabase
-        .from("events")
-        .select("id, name, start_date")
-        .eq("is_published", true)
-        .neq("status", "archived")
-        .order("start_date", { ascending: false });
-      const list = (evts as EventRow[]) ?? [];
-      const withCounts = await Promise.all(
-        list.map(async (e) => {
-          const { count } = await supabase
-            .from("event_photos")
-            .select("id", { count: "exact", head: true })
-            .eq("event_id", e.id);
-          return { ...e, photo_count: count ?? 0 };
-        }),
-      );
-      setEvents(withCounts.filter((e) => (e.photo_count ?? 0) > 0));
+      const { data } = await supabase.from("events").select("id, name, start_date").eq("is_published", true).neq("status", "archived").order("start_date", { ascending: false });
+      const list = (data as EventRow[]) ?? [];
+      const withCounts = await Promise.all(list.map(async (event) => { const { count } = await supabase.from("event_photos").select("id", { count: "exact", head: true }).eq("event_id", event.id); return { ...event, photo_count: count ?? 0 }; }));
+      setEvents(withCounts.filter((event) => (event.photo_count ?? 0) > 0));
       setLoading(false);
     })();
   }, []);
 
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <header className="mb-8">
-        <h1 className="text-3xl sm:text-4xl font-display font-bold mb-2">Gallery</h1>
-        <p className="text-muted-foreground">Highlights and photos from recent events.</p>
-      </header>
-
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-40 rounded-lg bg-muted animate-pulse" />
-          ))}
-        </div>
-      ) : events.length === 0 ? (
-        <Card className="p-12 text-center">
-          <Camera className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
-          <h3 className="font-display font-semibold mb-1">No media yet</h3>
-          <p className="text-sm text-muted-foreground">Check back soon for event highlights.</p>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {events.map((e) => (
-            <Link key={e.id} to={`/events/${e.id}`}>
-              <Card className="p-6 hover:shadow-court transition-shadow">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-                  <Camera className="h-3.5 w-3.5" />
-                  {e.photo_count} item{e.photo_count === 1 ? "" : "s"}
-                </div>
-                <h3 className="font-display font-semibold text-lg">{e.name}</h3>
-                {e.start_date && (
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {new Date(e.start_date).toLocaleDateString()}
-                  </p>
-                )}
-              </Card>
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  return <div className="page-shell"><PageHeader eyebrow="The moments between scores" title="Gallery" description="Photos and highlights from tournament communities, organised by event." />{loading ? <LoadingCards /> : events.length === 0 ? <EmptyState icon={Images} title="No highlights yet" description="Event photos and videos will appear here after organisers share them." /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{events.map((event) => <Link key={event.id} to={`/events/${event.id}`} className="group"><Card className="relative min-h-56 overflow-hidden p-6 transition-colors hover:border-primary/50"><Camera className="h-8 w-8 text-primary" /><div className="mt-10"><p className="eyebrow">{event.photo_count} {event.photo_count === 1 ? "highlight" : "highlights"}</p><h2 className="mt-2 font-display text-3xl font-bold uppercase leading-none">{event.name}</h2>{event.start_date && <p className="mt-3 text-sm text-muted-foreground">{new Date(event.start_date).toLocaleDateString()}</p>}</div><ArrowUpRight className="absolute right-5 top-5 h-5 w-5 text-muted-foreground transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary" /></Card></Link>)}</div>}</div>;
 }

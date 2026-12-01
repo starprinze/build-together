@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { planRegeneration, bracketsForFormat, swissPairings, generateFixtures } from "@/lib/bracket";
+import { planRegeneration, bracketsForFormat, swissPairings, buildDoubleElim } from "@/lib/bracket";
 import { seedQualifiedTeams, knockoutRows, type GroupRow } from "@/lib/groups";
 
 const fx = (id: string, bracket: string, locked: boolean, generated: boolean) => ({ id, bracket, locked, generated });
@@ -23,8 +23,11 @@ describe("fixture regeneration preserves manual fixtures", () => {
   it("group regeneration never touches main or knockout fixtures", () => {
     expect(planRegeneration(existing, ["group"]).deleteIds).toEqual(["group"]);
   });
-  it("double elimination is refused as not available", async () => {
-    await expect(generateFixtures("e", ["a", "b", "c", "d"], "double_elim")).rejects.toThrow(/not available/);
+  it("double elimination builds winners, losers and grand-final brackets", () => {
+    const rows = buildDoubleElim("e", ["a", "b", "c", "d"]);
+    expect(rows.filter((r) => r.bracket === "winners")).toHaveLength(3);
+    expect(rows.filter((r) => r.bracket === "losers")).toHaveLength(2);
+    expect(rows.filter((r) => r.bracket === "grand_final")).toHaveLength(1);
   });
 });
 

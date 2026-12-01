@@ -13,6 +13,11 @@
 - [x] Rule tests (results, Swiss, seeding, byes, YouTube links)
 
 ## Open
+- [ ] SPORTIFIED visual system: tokens, type, controls, cards, states, responsive tables/dialogs
+- [ ] Public redesign: shell, home, discovery, matches, event centre, engagement pages
+- [ ] Organiser redesign: shell, dashboard, tournament operations and mobile controls
+- [ ] Super Admin redesign: distinct platform shell, dashboard and management pages
+- [ ] Verify redesigned routes on desktop/mobile; run typecheck, tests, ESLint and build
 - [ ] Guided "new tournament" wizard (event → sport → format → teams → groups → fixtures → publish)
 - [ ] Sport-specific score forms (sets for volleyball/tennis, times for athletics)
 - [ ] Super-admin moderation queue (photos, reactions, usernames)

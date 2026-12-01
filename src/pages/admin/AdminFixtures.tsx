@@ -35,6 +35,7 @@ import { getSportProfile } from "@/lib/sports";
 import { StandingsTable } from "@/components/StandingsTable";
 import { GroupManager } from "@/components/GroupManager";
 import { StreamManager } from "@/components/StreamManager";
+import { PageHeader } from "@/components/sport/PageHeader";
 
 interface Event { id: string; name: string; format: FixtureFormat; sport?: string }
 interface TeamOpt { id: string; name: string }
@@ -251,9 +252,9 @@ export default function AdminFixtures() {
 
   return (
     <div>
-      <h1 className="text-2xl font-display font-bold mb-6">Fixtures & Scores</h1>
-      <div className="flex flex-wrap items-end gap-3 mb-6">
-        <div className="min-w-[220px]">
+      <PageHeader eyebrow="Tournament operations" title="Fixtures & scores" description="Build the schedule, control every match and manage prediction deadlines from one workspace." />
+      <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-3 sm:flex sm:flex-wrap sm:items-end sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0">
+        <div className="col-span-2 w-full sm:col-span-1 sm:min-w-[240px] sm:max-w-sm">
           <Label>Event</Label>
           <Select value={eventId} onValueChange={setEventId}>
             <SelectTrigger><SelectValue placeholder="Select event" /></SelectTrigger>

@@ -138,46 +138,28 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
   const hasGroups = groupMatches.length > 0;
 
   return (
-    <div className="container py-8 sm:py-12">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6"
-      >
-        <ArrowLeft className="h-4 w-4" /> Back to events
+    <div className="page-shell">
+      <Link to="/events" className="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" /> All tournaments
       </Link>
 
-      <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
-        <div className="min-w-0">
-          <Badge className="mb-2 bg-accent text-accent-foreground border-0 capitalize">{event.sport}</Badge>
-          <h1 className="text-3xl sm:text-4xl font-display font-bold break-words">{event.name}</h1>
-          <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            {formatDateRange(event.start_date, event.end_date) && (
-              <span className="flex items-center gap-1.5">
-                <Calendar className="h-4 w-4" /> {formatDateRange(event.start_date, event.end_date)}
-              </span>
-            )}
-            <span className="flex items-center gap-1.5">
-              <Users className="h-4 w-4" /> {teamCount} team{teamCount === 1 ? "" : "s"}
-            </span>
-            <Badge variant="outline" className="capitalize text-xs">
-              {event.status}
-            </Badge>
-            {live && (
-              <span className="inline-flex items-center gap-1 text-primary text-xs font-medium">
-                <Radio className="h-3 w-3 animate-pulse" /> Live updates
-              </span>
-            )}
+      <Card className="relative mb-7 overflow-hidden">
+        <div className="sport-grid pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-40" aria-hidden />
+        <div className="relative flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <div className="mb-3 flex flex-wrap items-center gap-2"><Badge>{event.sport}</Badge><Badge variant="outline">{event.status}</Badge>{live && <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary"><Radio className="h-3.5 w-3.5 animate-pulse" /> Live updates</span>}</div>
+            <h1 className="break-words font-display text-5xl font-bold uppercase leading-[0.9] tracking-tight sm:text-6xl">{event.name}</h1>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              {formatDateRange(event.start_date, event.end_date) && <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" /> {formatDateRange(event.start_date, event.end_date)}</span>}
+              <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {teamCount} team{teamCount === 1 ? "" : "s"}</span>
+            </div>
           </div>
+          <Button variant="outline" onClick={() => shareEvent(event.name)} className="w-full sm:w-auto"><Share2 /> Share tournament</Button>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => shareEvent(event.name)}>
-            <Share2 className="h-4 w-4 mr-1" /> Share
-          </Button>
-        </div>
-      </div>
+      </Card>
       <LiveStreamEmbeds eventId={event.id} />
       {champion && (
-        <Card className="px-5 py-4 mb-6 bg-gradient-court text-primary-foreground shadow-court flex items-center gap-3">
+        <Card className="mb-6 flex items-center gap-3 border-primary/40 bg-primary px-5 py-4 text-primary-foreground">
           <Trophy className="h-7 w-7" />
           <div>
             <div className="text-xs uppercase tracking-wider opacity-80">Champion</div>
@@ -187,7 +169,7 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
       )}
 
       <Tabs defaultValue={defaultTab} className="w-full">
-        <TabsList className="mb-6 flex w-full overflow-x-auto sm:w-auto">
+        <TabsList className="mobile-scroll mb-6 flex w-full sm:w-auto">
           <TabsTrigger value="bracket">Bracket</TabsTrigger>
           <TabsTrigger value="predictions">Predictions</TabsTrigger>
           <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>

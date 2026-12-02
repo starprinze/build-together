@@ -12,7 +12,7 @@ vi.mock("@/integrations/supabase/client", () => {
       {
         get(_t, prop) {
           if (prop === "then") {
-            return (resolve: any) => resolve(result);
+            return (resolve) => resolve(result);
           }
           if (prop === "maybeSingle" || prop === "single") {
             return () => Promise.resolve({ data: null, error: null });
@@ -28,7 +28,7 @@ vi.mock("@/integrations/supabase/client", () => {
     if (table !== "matches") throw new Error("unexpected table " + table);
     return {
       delete: () => makeChain(),
-      insert: (rows: any) => {
+      insert: (rows) => {
         captured.matches.push(...rows);
         return Promise.resolve({ error: null });
       },

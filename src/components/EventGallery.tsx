@@ -94,6 +94,7 @@ export function EventGallery({ eventId, isAdmin }: { eventId: string; isAdmin: b
       if (timer) clearTimeout(timer);
       supabase.removeChannel(channel);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the selected id changes
   }, [eventId]);
 
   const handleFiles = async (files: FileList | null) => {
@@ -131,10 +132,10 @@ export function EventGallery({ eventId, isAdmin }: { eventId: string; isAdmin: b
           height,
           cloudinary_public_id: null,
           media_type: isVideo ? "video" : "image",
-        } as any);
+        });
         if (insErr) throw insErr;
         ok++;
-      } catch (err: any) {
+      } catch (err) {
         console.error(err);
         failed++;
       }

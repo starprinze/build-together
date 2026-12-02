@@ -44,8 +44,8 @@ export default function CreateOrganization({ onCreated }: { onCreated?: () => vo
       toast.success("Organization created");
       await refreshRole();
       onCreated?.();
-    } catch (err: any) {
-      toast.error(err.message ?? "Could not create organization");
+    } catch (err) {
+      toast.error((err as Error).message ?? "Could not create organization");
     } finally {
       setSaving(false);
     }

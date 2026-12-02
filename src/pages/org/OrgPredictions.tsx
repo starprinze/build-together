@@ -27,7 +27,7 @@ export default function OrgPredictions() {
       if (!isSuperAdmin && managedOrgId) eq = eq.eq("organization_id", managedOrgId);
       const { data: evs } = await eq;
       const eventMap: Record<string, string> = {};
-      (evs ?? []).forEach((e: any) => { eventMap[e.id] = e.name; });
+      (evs ?? []).forEach((e) => { eventMap[e.id] = e.name; });
       const eventIds = Object.keys(eventMap);
 
       if (!eventIds.length) {
@@ -42,7 +42,7 @@ export default function OrgPredictions() {
         .select("id,round,match_number,status,event_id")
         .in("event_id", eventIds)
         .order("round", { ascending: true });
-      const matchList = (matches ?? []) as any[];
+      const matchList = matches ?? [];
 
       const counts: Record<string, number> = {};
       if (matchList.length) {
@@ -50,7 +50,7 @@ export default function OrgPredictions() {
           .from("predictions")
           .select("match_id")
           .in("match_id", matchList.map((m) => m.id));
-        (preds ?? []).forEach((p: any) => {
+        (preds ?? []).forEach((p) => {
           counts[p.match_id] = (counts[p.match_id] ?? 0) + 1;
         });
       }

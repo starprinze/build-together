@@ -31,13 +31,13 @@ export default function SuperAdminAnalytics() {
       ]);
       const evlist = events ?? [];
       const notifCount: Record<string, number> = {};
-      (notifs ?? []).forEach((n: any) => { if (n.type) notifCount[n.type] = (notifCount[n.type] ?? 0) + 1; });
+      (notifs ?? []).forEach((n) => { if (n.type) notifCount[n.type] = (notifCount[n.type] ?? 0) + 1; });
       setNotifTally(notifCount);
 
       const evByOrg: Record<string, number> = {};
       const sportTally: Record<string, number> = {};
       const status: Record<string, number> = {};
-      evlist.forEach((e: any) => {
+      evlist.forEach((e) => {
         if (e.organization_id) evByOrg[e.organization_id] = (evByOrg[e.organization_id] ?? 0) + 1;
         if (e.sport) sportTally[e.sport] = (sportTally[e.sport] ?? 0) + 1;
         if (e.status) status[e.status] = (status[e.status] ?? 0) + 1;
@@ -45,7 +45,7 @@ export default function SuperAdminAnalytics() {
 
       setOrgRows(
         (orgs ?? [])
-          .map((o: any) => ({ id: o.id, name: o.name, events: evByOrg[o.id] ?? 0 }))
+          .map((o) => ({ id: o.id, name: o.name, events: evByOrg[o.id] ?? 0 }))
           .sort((a, b) => b.events - a.events),
       );
       setSports(

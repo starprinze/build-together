@@ -83,11 +83,12 @@ export default function AdminFixtures() {
         .order("match_number"),
       supabase.from("teams").select("id,name").eq("event_id", eventId).order("name"),
     ]);
-    setMatches((data as any) ?? []);
+    setMatches((data as unknown as MatchRow[]) ?? []);
     setTeams((teamData as TeamOpt[]) ?? []);
   };
 
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the selected id changes
   useEffect(() => { load(); }, [eventId]);
 
   const handleGenerate = async () => {
@@ -108,8 +109,8 @@ export default function AdminFixtures() {
       }
       toast.success("Fixtures generated");
       load();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -121,8 +122,8 @@ export default function AdminFixtures() {
       await resetFixtures(eventId, currentEvent.format ?? "single_elim");
       toast.success("Cleared");
       load();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err as Error).message);
     }
   };
 
@@ -133,8 +134,8 @@ export default function AdminFixtures() {
       const round = await generateNextSwissRound(eventId);
       toast.success(`Swiss round ${round} paired from current standings`);
       load();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -153,8 +154,8 @@ export default function AdminFixtures() {
       await submitScore(scoringMatch.id, parseInt(scoreA), parseInt(scoreB));
       toast.success("Score saved · match marked Live");
       load();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err as Error).message);
     }
   };
 
@@ -165,7 +166,7 @@ export default function AdminFixtures() {
       toast.success("Match started");
       setScoringMatch(null);
       load();
-    } catch (err: any) { toast.error(err.message); }
+    } catch (err) { toast.error((err as Error).message); }
   };
 
   const handleFinish = async () => {
@@ -178,7 +179,7 @@ export default function AdminFixtures() {
       toast.success("Match finished · points awarded");
       setScoringMatch(null);
       load();
-    } catch (err: any) { toast.error(err.message); }
+    } catch (err) { toast.error((err as Error).message); }
   };
 
   const handleReopen = async () => {
@@ -189,7 +190,7 @@ export default function AdminFixtures() {
       toast.success("Match reopened");
       setScoringMatch(null);
       load();
-    } catch (err: any) { toast.error(err.message); }
+    } catch (err) { toast.error((err as Error).message); }
   };
 
   const handleCancel = async () => {
@@ -200,7 +201,7 @@ export default function AdminFixtures() {
       toast.success("Match cancelled");
       setScoringMatch(null);
       load();
-    } catch (err: any) { toast.error(err.message); }
+    } catch (err) { toast.error((err as Error).message); }
   };
 
   const handleExport = async (kind: "pdf" | "excel" | "csv" | "docx") => {
@@ -221,8 +222,8 @@ export default function AdminFixtures() {
       a.click();
       URL.revokeObjectURL(url);
       toast.success(`${kind.toUpperCase()} downloaded`);
-    } catch (err: any) {
-      toast.error(err.message ?? "Export failed");
+    } catch (err) {
+      toast.error((err as Error).message ?? "Export failed");
     } finally {
       setExporting(false);
     }
@@ -236,10 +237,10 @@ export default function AdminFixtures() {
       });
       if (error) throw error;
       toast.success("Summary generated");
-      setSummaryView({ ...m, summary: (data as any)?.summary } as any);
+      setSummaryView({ ...m, summary: (data as { summary?: string } | null)?.summary ?? null });
       load();
-    } catch (err: any) {
-      toast.error(err.message ?? "Summary failed");
+    } catch (err) {
+      toast.error((err as Error).message ?? "Summary failed");
     } finally {
       setAiBusy(null);
     }
@@ -369,10 +370,10 @@ export default function AdminFixtures() {
                         className="text-xs text-primary hover:underline"
                         onClick={() => {
                           setSummaryView(m);
-                          setSummaryDraft((m as any).summary ?? "");
+                          setSummaryDraft(m.summary ?? "");
                         }}
                       >
-                        {(m as any).summary ? "View / edit recap" : "Write recap"}
+                        {m.summary ? "View / edit recap" : "Write recap"}
                       </button>
 
                     </div>
@@ -383,7 +384,7 @@ export default function AdminFixtures() {
                       disabled={aiBusy === m.id}
                     >
                       <Wand2 className="h-3.5 w-3.5 mr-1" />
-                      {aiBusy === m.id ? "Writing…" : (m as any).summary ? "Regenerate" : "Generate recap"}
+                      {aiBusy === m.id ? "Writing…" : m.summary ? "Regenerate" : "Generate recap"}
                     </Button>
                   </div>
                 ))}
@@ -469,7 +470,7 @@ export default function AdminFixtures() {
             rows={8}
           />
           <DialogFooter className="gap-2">
-            {summaryView && (summaryView as any).summary && (
+            {summaryView && summaryView.summary && (
               <Button
                 variant="outline"
                 onClick={async () => {
@@ -526,7 +527,7 @@ function toLocalInput(iso: string | null | undefined) {
 }
 
 function DeadlineRow({ match, onSaved }: { match: MatchRow; onSaved: () => void }) {
-  const [value, setValue] = useState<string>(toLocalInput((match as any).prediction_deadline));
+  const [value, setValue] = useState<string>(toLocalInput(match.prediction_deadline));
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
@@ -587,8 +588,8 @@ function FixtureEditor({
       await createManualMatch(eventId, { round: maxRound });
       toast.success("Fixture added");
       onChanged();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err as Error).message);
     } finally {
       setAdding(false);
     }
@@ -647,9 +648,9 @@ function FixtureRow({
   teams: TeamOpt[];
   onChanged: () => void;
 }) {
-  const locked = (match as any).locked as boolean;
-  const [venue, setVenue] = useState<string>((match as any).venue ?? "");
-  const [when, setWhen] = useState<string>(toLocalInput((match as any).scheduled_at));
+  const locked = match.locked as boolean;
+  const [venue, setVenue] = useState<string>(match.venue ?? "");
+  const [when, setWhen] = useState<string>(toLocalInput(match.scheduled_at));
   const [busy, setBusy] = useState(false);
   const editable = !locked && match.status !== "completed";
 
@@ -659,8 +660,8 @@ function FixtureRow({
       await fn();
       toast.success(ok);
       onChanged();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err as Error).message);
     } finally {
       setBusy(false);
     }

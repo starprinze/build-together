@@ -65,6 +65,7 @@ export function recoverFromModuleLoadError(error: unknown, source = "") {
   return true;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- React.lazy accepts any component props
 export function lazyWithRetry<T extends ComponentType<any>>(
   importer: () => Promise<{ default: T }>,
 ): LazyExoticComponent<T> {

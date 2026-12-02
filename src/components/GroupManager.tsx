@@ -50,7 +50,7 @@ export function GroupManager({
   const [assign, setAssign] = useState<Record<string, string>>({});
 
   const groupMatches = useMemo(
-    () => matches.filter((m) => (m as any).group_id),
+    () => matches.filter((m) => m.group_id),
     [matches],
   );
 
@@ -62,13 +62,13 @@ export function GroupManager({
       // Seed assignments from existing group matches.
       const seed: Record<string, string> = {};
       groupMatches.forEach((m) => {
-        const gid = (m as any).group_id as string;
+        const gid = m.group_id as string;
         if (m.team_a_id) seed[m.team_a_id] = gid;
         if (m.team_b_id) seed[m.team_b_id] = gid;
       });
       setAssign((prev) => ({ ...seed, ...prev }));
-    } catch (e: any) {
-      toast.error(e.message ?? "Could not load groups");
+    } catch (e) {
+      toast.error((e as Error).message ?? "Could not load groups");
     } finally {
       setLoading(false);
     }
@@ -86,8 +86,8 @@ export function GroupManager({
       await createGroup(eventId, name);
       setNewName("");
       await refresh();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -99,8 +99,8 @@ export function GroupManager({
       await deleteGroup(id);
       await refresh();
       onChanged();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error((e as Error).message);
     }
   };
 
@@ -108,8 +108,8 @@ export function GroupManager({
     try {
       await updateGroup(id, { qualify_count });
       setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, qualify_count } : g)));
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error((e as Error).message);
     }
   };
 
@@ -121,7 +121,7 @@ export function GroupManager({
     });
     const total = Object.values(assignments).reduce((n, a) => n + a.length, 0);
     if (total < 2) return toast.error("Assign at least two teams to groups first");
-    if (matches.some((m) => (m as any).group_id) &&
+    if (matches.some((m) => m.group_id) &&
       !confirm("Regenerate group fixtures? Unlocked group matches are replaced.")) return;
     setBusy(true);
     try {
@@ -129,8 +129,8 @@ export function GroupManager({
       toast.success("Group fixtures generated");
       onChanged();
       await refresh();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -178,7 +178,7 @@ export function GroupManager({
         <div className="grid gap-3 md:grid-cols-2">
           {groups.map((g) => {
             const teamsInGroup = teams.filter((t) => assign[t.id] === g.id);
-            const gMatches = groupMatches.filter((m) => (m as any).group_id === g.id);
+            const gMatches = groupMatches.filter((m) => m.group_id === g.id);
             const standings = groupStandings(gMatches, profile);
             return (
               <div key={g.id} className="rounded-lg border border-border p-3 space-y-2">

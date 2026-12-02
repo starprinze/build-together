@@ -23,8 +23,7 @@ function json(status: number, body: unknown) {
   });
 }
 
-// deno-lint-ignore no-explicit-any
-type Admin = any;
+type Admin = ReturnType<typeof createClient>;
 
 async function countSuperAdmins(admin: Admin): Promise<number> {
   const { count } = await admin

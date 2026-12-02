@@ -42,7 +42,7 @@ export default function AdminOrganizations() {
 
     const { data: events } = await supabase.from("events").select("organization_id");
     const tally: Record<string, number> = {};
-    (events ?? []).forEach((e: any) => {
+    (events ?? []).forEach((e) => {
       if (e.organization_id) tally[e.organization_id] = (tally[e.organization_id] ?? 0) + 1;
     });
     setOrgs(list.map((o) => ({ ...o, eventCount: tally[o.id] ?? 0 })));
@@ -76,8 +76,8 @@ export default function AdminOrganizations() {
       }
       setOpen(false);
       load();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err as Error).message);
     }
   };
 

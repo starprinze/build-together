@@ -34,7 +34,7 @@ export function EventLeaderboard({ eventId, matchIds, preview = false }: Props) 
     setLoading(true);
     (async () => {
       const lbPromise = supabase
-        .from("event_leaderboard" as any)
+        .from("event_leaderboard")
         .select("event_id,user_id,username,total_points,correct_predictions,total_predictions,accuracy")
         .eq("event_id", eventId)
         .order("total_points", { ascending: false })

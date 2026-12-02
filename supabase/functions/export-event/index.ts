@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- untyped service client rows and jspdf-autotable plugin state */
 // Export an event's fixtures + standings as PDF or Excel.
 // Returns { filename, mime, data: base64 } so the client can download it.
 

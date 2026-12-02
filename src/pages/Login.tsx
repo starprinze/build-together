@@ -89,8 +89,8 @@ export default function Login() {
         toast.success("Account created. Check your email to confirm it, then sign in.");
         setMode("signin");
       }
-    } catch (err: any) {
-      toast.error(err.message ?? "Auth error");
+    } catch (err) {
+      toast.error((err as Error).message ?? "Auth error");
     } finally {
       setLoading(false);
     }

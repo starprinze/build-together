@@ -34,18 +34,19 @@ function MembersPanel({ orgId, canManage }: { orgId: string; canManage: boolean 
       .select("id,user_id,role")
       .eq("organization_id", orgId)
       .order("created_at", { ascending: true });
-    const rows = (mem as any[]) ?? [];
+    const rows = mem ?? [];
     const ids = rows.map((m) => m.user_id);
-    let names: Record<string, string | null> = {};
+    const names: Record<string, string | null> = {};
     if (ids.length) {
       const { data: profs } = await supabase.from("profiles").select("user_id,username").in("user_id", ids);
-      (profs as any[] ?? []).forEach((p) => { names[p.user_id] = p.username; });
+      (profs ?? []).forEach((p) => { names[p.user_id] = p.username; });
     }
     setMembers(rows.map((m) => ({ ...m, username: names[m.user_id] ?? null })));
     setLoading(false);
   };
 
-  useEffect(() => { if (orgId) load(); /* eslint-disable-next-line */ }, [orgId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the selected id changes
+  useEffect(() => { if (orgId) load(); }, [orgId]);
 
   const changeRole = async (id: string, role: OrgMemberRole) => {
     const { error } = await supabase.from("organization_members").update({ role }).eq("id", id);
@@ -150,8 +151,8 @@ export default function OrgSettings() {
       if (error) throw error;
       toast.success("Organization updated");
       await refreshRole();
-    } catch (err: any) {
-      toast.error(err.message ?? "Could not save");
+    } catch (err) {
+      toast.error((err as Error).message ?? "Could not save");
     } finally {
       setSaving(false);
     }

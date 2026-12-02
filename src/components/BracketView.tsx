@@ -29,6 +29,8 @@ export interface MatchRow {
   label?: string | null;
   venue?: string | null;
   scheduled_at?: string | null;
+  summary?: string | null;
+  locked?: boolean;
   team_a: { id: string; name: string; department?: string } | null;
   team_b: { id: string; name: string; department?: string } | null;
   winner: { id: string; name: string } | null;

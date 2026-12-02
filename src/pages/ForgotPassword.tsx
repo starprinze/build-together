@@ -22,8 +22,8 @@ export default function ForgotPassword() {
       });
       if (error) throw error;
       setSent(true);
-    } catch (err: any) {
-      toast.error(err.message ?? "Failed to send reset email");
+    } catch (err) {
+      toast.error((err as Error).message ?? "Failed to send reset email");
     } finally {
       setLoading(false);
     }

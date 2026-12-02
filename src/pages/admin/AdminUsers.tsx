@@ -95,8 +95,10 @@ export default function AdminUsers() {
   const call = async (payload: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke("admin-users", { body: payload });
     if (error) throw error;
-    if ((data as any)?.error) throw new Error((data as any).error);
-    return data as any;
+    const result = data as { error?: string } & Record<string, unknown>;
+    if (result?.error) throw new Error(result.error);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- edge function returns several response shapes
+    return result as any;
   };
 
   const load = async () => {
@@ -106,21 +108,22 @@ export default function AdminUsers() {
       setUsers(data.users ?? []);
       setOrgs(data.organizations ?? []);
       setSelected(new Set());
-    } catch (e: any) {
-      toast.error(e.message ?? "Failed to load users");
+    } catch (e) {
+      toast.error((e as Error).message ?? "Failed to load users");
     } finally {
       setLoading(false);
     }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the selected id changes
   useEffect(() => { load(); }, []);
 
   const loadAudit = async () => {
     try {
       const data = await call({ action: "audit" });
       setAudit(data.entries ?? []);
-    } catch (e: any) {
-      toast.error(e.message ?? "Failed to load audit log");
+    } catch (e) {
+      toast.error((e as Error).message ?? "Failed to load audit log");
     }
   };
 
@@ -131,8 +134,8 @@ export default function AdminUsers() {
       toast.success(ok);
       await load();
       return true;
-    } catch (e: any) {
-      toast.error(e.message ?? "Action failed");
+    } catch (e) {
+      toast.error((e as Error).message ?? "Action failed");
       return false;
     } finally {
       setBusy(false);
@@ -157,7 +160,7 @@ export default function AdminUsers() {
   const toggleOne = (id: string) => {
     setSelected((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
   };
@@ -217,8 +220,8 @@ export default function AdminUsers() {
       } else {
         toast.error("No link returned");
       }
-    } catch (e: any) {
-      toast.error(e.message ?? "Failed");
+    } catch (e) {
+      toast.error((e as Error).message ?? "Failed");
     } finally {
       setBusy(false);
     }
@@ -236,8 +239,8 @@ export default function AdminUsers() {
       }
       toast.success("Bulk action complete");
       await load();
-    } catch (e: any) {
-      toast.error(e.message ?? "Bulk action failed");
+    } catch (e) {
+      toast.error((e as Error).message ?? "Bulk action failed");
     } finally {
       setBusy(false);
     }

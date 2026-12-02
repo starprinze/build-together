@@ -86,17 +86,17 @@ export default function TeamProfile() {
         setHistory((ms as MatchHistoryRow[]) ?? []);
 
         // Fetch events for those matches
-        const eventIds = Array.from(new Set((ms ?? []).map((m: any) => m.event_id)));
+        const eventIds = Array.from(new Set((ms ?? []).map((m) => m.event_id)));
         if (eventIds.length) {
           const { data: evs } = await supabase.from("events").select("*").in("id", eventIds);
-          setEventsById(Object.fromEntries((evs ?? []).map((e: any) => [e.id, e])));
+          setEventsById(Object.fromEntries((evs ?? []).map((e) => [e.id, e])));
         }
 
         // Also fetch opponent team names
         const opponentIds = Array.from(
           new Set(
             (ms ?? [])
-              .flatMap((m: any) => [m.team_a_id, m.team_b_id])
+              .flatMap((m) => [m.team_a_id, m.team_b_id])
               .filter((x): x is string => !!x && !teamIds.includes(x))
           )
         );
@@ -104,7 +104,7 @@ export default function TeamProfile() {
           const { data: opps } = await supabase.from("teams").select("*").in("id", opponentIds);
           setTeamsById((prev) => ({
             ...prev,
-            ...Object.fromEntries((opps ?? []).map((x: any) => [x.id, x])),
+            ...Object.fromEntries((opps ?? []).map((x) => [x.id, x])),
           }));
         }
       }

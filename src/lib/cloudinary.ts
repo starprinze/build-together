@@ -21,7 +21,7 @@ export function getCloudinaryConfig(): Promise<CloudinaryConfig> {
         .from("app_config")
         .select("key,value")
         .in("key", ["cloudinary_cloud_name", "cloudinary_upload_preset"]);
-      const map = Object.fromEntries((data ?? []).map((r: any) => [r.key, r.value]));
+      const map = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
       return {
         cloudName: map["cloudinary_cloud_name"] ?? null,
         uploadPreset: map["cloudinary_upload_preset"] ?? null,
@@ -36,7 +36,7 @@ declare global {
     cloudinary?: {
       createUploadWidget: (
         options: Record<string, unknown>,
-        callback: (error: unknown, result: { event: string; info: any }) => void,
+        callback: (error: unknown, result: { event: string; info: Record<string, unknown> & { secure_url?: string; public_id?: string; width?: number; height?: number; resource_type?: string; thumbnail_url?: string } }) => void,
       ) => { open: () => void; close: () => void; destroy: () => void };
     };
   }

@@ -83,6 +83,7 @@ export default function AdminTeams() {
 
   useEffect(() => {
     loadTeams();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the selected id changes
   }, [eventId]);
 
   const addTeam = async (e: React.FormEvent) => {
@@ -139,8 +140,8 @@ export default function AdminTeams() {
       const { data } = supabase.storage.from("team-logos").getPublicUrl(path);
       setEditLogoUrl(data.publicUrl);
       toast.success("Logo uploaded");
-    } catch (e: any) {
-      toast.error(e.message ?? "Upload failed");
+    } catch (e) {
+      toast.error((e as Error).message ?? "Upload failed");
     } finally {
       setUploading(false);
     }

@@ -52,8 +52,8 @@ export default function Profile() {
       ]);
       if (cancelled) return;
       setUsername(prof?.username ?? "");
-      setPoints((pts ?? []).reduce((s: number, p: any) => s + (p.points ?? 0), 0));
-      setHistory((preds as any) ?? []);
+      setPoints((pts ?? []).reduce((s: number, p) => s + (p.points ?? 0), 0));
+      setHistory((preds as unknown as typeof history) ?? []);
       setLoading(false);
     })();
     return () => {

@@ -43,6 +43,7 @@ export default function OrgDashboard() {
     }
     setCounts({ events: eventIds.length, teams, live, predToday }); setActivity(acts); setBusy(false);
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the selected id changes
   useEffect(() => { void load(); }, [managedOrgId]);
 
   if (loading || busy) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, index) => <Card key={index} className="h-40 animate-pulse bg-muted" />)}</div>;

@@ -31,7 +31,7 @@ export default function OrgGallery() {
           .from("event_photos")
           .select("event_id")
           .in("event_id", list.map((e) => e.id));
-        (photos ?? []).forEach((p: any) => {
+        (photos ?? []).forEach((p) => {
           counts[p.event_id] = (counts[p.event_id] ?? 0) + 1;
         });
       }

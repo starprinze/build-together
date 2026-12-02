@@ -71,7 +71,7 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
       .eq("event_id", id)
       .order("round")
       .order("match_number");
-    setMatches((mts as any) ?? []);
+    setMatches((mts as unknown as MatchRow[]) ?? []);
   }, [id]);
 
   useEffect(() => {

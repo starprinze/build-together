@@ -7,6 +7,7 @@ import type { LiveStream } from "@/lib/liveStreams";
 
 const COLUMNS = "id,event_id,match_id,title,provider,embed_url,status,sort_order";
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook lives beside its view
 export function useEventStreams(eventId: string | undefined) {
   const [streams, setStreams] = useState<LiveStream[]>([]);
   useEffect(() => {

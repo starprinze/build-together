@@ -20,7 +20,7 @@ export default function AdminSettings() {
         .from("app_config")
         .select("key,value")
         .in("key", ["cloudinary_cloud_name", "cloudinary_upload_preset"]);
-      const map = Object.fromEntries((data ?? []).map((r: any) => [r.key, r.value]));
+      const map = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
       setCloudName(map["cloudinary_cloud_name"] ?? "");
       setPreset(map["cloudinary_upload_preset"] ?? "");
       setLoading(false);

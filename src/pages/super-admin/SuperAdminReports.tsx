@@ -71,7 +71,7 @@ export default function SuperAdminReports() {
     <div className="space-y-6 max-w-5xl">
       <header className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-display font-bold">Reports</h1>
+          <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Reports</h1>
           <p className="text-sm text-muted-foreground">Export platform data for any tournament.</p>
         </div>
         <Button onClick={exportAll} variant="outline" disabled={events.length === 0}>

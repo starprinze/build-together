@@ -65,7 +65,7 @@ export default function SuperAdminAnalytics() {
   return (
     <div className="space-y-8 max-w-5xl">
       <header>
-        <h1 className="text-2xl font-display font-bold">Analytics</h1>
+        <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Analytics</h1>
         <p className="text-sm text-muted-foreground">Platform-wide engagement and tournament distribution.</p>
       </header>
 

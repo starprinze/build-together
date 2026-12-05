@@ -818,6 +818,7 @@ export type Database = {
         Args: { _event_id: string; _roles?: string[] }
         Returns: boolean
       }
+      can_view_member_profile: { Args: { _user_id: string }; Returns: boolean }
       event_is_public: { Args: { _event_id: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -834,6 +835,7 @@ export type Database = {
       }
       owns_organization: { Args: { _org_id: string }; Returns: boolean }
       predictions_revealed: { Args: { _match_id: string }; Returns: boolean }
+      profile_is_public: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

@@ -68,7 +68,7 @@ export default function OrgLeaderboard() {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-xl font-display font-bold">Leaderboard</h1>
+          <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Leaderboard</h1>
           <p className="text-sm text-muted-foreground">
             Prediction rankings for the selected event.
           </p>

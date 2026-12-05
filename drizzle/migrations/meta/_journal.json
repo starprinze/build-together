@@ -15,6 +15,13 @@
       "when": 1796193271017,
       "tag": "0001_scoring_correction_and_role_probe",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796466983049,
+      "tag": "0002_tighten_profiles_and_reactions",
+      "breakpoints": true
     }
   ]
 }

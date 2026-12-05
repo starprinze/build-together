@@ -79,7 +79,7 @@ export default function OrgPredictions() {
     <div className="max-w-4xl space-y-6">
       <header className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-display font-bold">Predictions</h1>
+          <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Predictions</h1>
           <p className="text-sm text-muted-foreground">Fan engagement across your matches.</p>
         </div>
         <Card className="px-4 py-2 flex items-center gap-2">

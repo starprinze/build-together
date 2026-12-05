@@ -11,7 +11,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { listSportProfiles } from "@/lib/sports";
+import { listSportProfiles, isSportAvailable } from "@/lib/sports";
 import { toast } from "sonner";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
@@ -189,7 +189,7 @@ export default function AdminEvents() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-display font-bold">Events</h1>
+        <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Events</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button onClick={openCreate} className="shadow-court">
@@ -211,8 +211,8 @@ export default function AdminEvents() {
                   <SelectTrigger><SelectValue placeholder="Select a sport" /></SelectTrigger>
                   <SelectContent>
                     {listSportProfiles().map((p) => (
-                      <SelectItem key={p.id} value={p.name}>
-                        {p.icon} {p.name}
+                      <SelectItem key={p.id} value={p.name} disabled={!isSportAvailable(p) && form.sport !== p.name}>
+                        {p.icon} {p.name}{!isSportAvailable(p) && ` — coming soon (${p.unavailableReason?.toLowerCase()})`}
                       </SelectItem>
                     ))}
                   </SelectContent>

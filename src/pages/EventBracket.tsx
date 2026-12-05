@@ -219,10 +219,27 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
                     </p>
                   </Card>
                 ) : (
-                  <BracketView
-                    matches={knockoutMatches}
-                    onDetailsClick={(m) => setOpenMatch(m)}
-                  />
+                  (() => {
+                    const sections = [
+                      { key: "winners", label: "Winners bracket" },
+                      { key: "losers", label: "Losers bracket" },
+                      { key: "grand_final", label: "Grand final" },
+                    ].map((s) => ({ ...s, rows: knockoutMatches.filter((m) => m.bracket === s.key) }))
+                      .filter((s) => s.rows.length > 0);
+                    if (sections.length === 0) {
+                      return <BracketView matches={knockoutMatches} onDetailsClick={(m) => setOpenMatch(m)} />;
+                    }
+                    return (
+                      <div className="space-y-8">
+                        {sections.map((s) => (
+                          <div key={s.key}>
+                            <p className="eyebrow mb-3">{s.label}</p>
+                            <BracketView matches={s.rows} onDetailsClick={(m) => setOpenMatch(m)} />
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()
                 )}
               </section>
             </div>

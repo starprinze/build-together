@@ -153,7 +153,7 @@ export default function TeamProfile() {
   if (!team) {
     return (
       <div className="container py-16 text-center">
-        <h1 className="text-2xl font-display font-bold mb-2">Team not found</h1>
+        <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl mb-2">Team not found</h1>
         <Button asChild variant="outline" className="mt-4">
           <Link to="/">Back to events</Link>
         </Button>
@@ -190,7 +190,7 @@ export default function TeamProfile() {
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight">{team.name}</h1>
+            <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">{team.name}</h1>
             <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-muted-foreground">
               <span className="flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5" /> {team.department}

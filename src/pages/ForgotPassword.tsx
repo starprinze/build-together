@@ -48,7 +48,7 @@ export default function ForgotPassword() {
               <div className="grid place-items-center h-14 w-14 rounded-full bg-primary/10 mx-auto">
                 <Mail className="h-7 w-7 text-primary" />
               </div>
-              <h1 className="text-2xl font-display font-bold">Check your email</h1>
+              <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Check your email</h1>
               <p className="text-sm text-muted-foreground">
                 We sent a reset link to <strong>{email}</strong>. Check your inbox.
               </p>
@@ -67,7 +67,7 @@ export default function ForgotPassword() {
             </div>
           ) : (
             <>
-              <h1 className="text-2xl font-display font-bold mb-1">Forgot password?</h1>
+              <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl mb-1">Forgot password?</h1>
               <p className="text-sm text-muted-foreground mb-6">
                 Enter your email and we'll send you a reset link.
               </p>

@@ -97,7 +97,7 @@ export default function Login() {
   };
 
   return (
-    <div className="container py-16 max-w-md">
+    <div className="sport-grid min-h-[calc(100vh-4rem)]"><div className="container py-12 sm:py-16 max-w-md">
       <Link to="/" className="flex items-center justify-center gap-2 mb-8 font-display font-bold text-xl">
         <span className="grid place-items-center h-10 w-10 rounded-lg bg-gradient-court text-primary-foreground shadow-court">
           <Trophy className="h-5 w-5" />
@@ -105,8 +105,9 @@ export default function Login() {
         Sportified
       </Link>
 
-      <Card className="p-8 shadow-elevated">
-        <h1 className="text-2xl font-display font-bold mb-1">
+      <p className="eyebrow mb-3 text-center">{adminMode ? "Organiser access" : "Fan account"}</p>
+      <Card className="p-6 sm:p-8">
+        <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl mb-1">
           {mode === "signin"
             ? adminMode
               ? "Organizer sign in"
@@ -161,6 +162,7 @@ export default function Login() {
           {mode === "signin" ? "Need an account? Sign up" : "Have an account? Sign in"}
         </button>
       </Card>
+    </div>
     </div>
   );
 }

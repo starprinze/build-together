@@ -70,14 +70,14 @@ export default function ResetPassword() {
               <div className="grid place-items-center h-14 w-14 rounded-full bg-primary/10 mx-auto">
                 <CircleCheckBig className="h-7 w-7 text-primary" />
               </div>
-              <h1 className="text-2xl font-display font-bold">Password updated</h1>
+              <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Password updated</h1>
               <p className="text-sm text-muted-foreground">
                 Redirecting you to sign in…
               </p>
             </div>
           ) : (
             <>
-              <h1 className="text-2xl font-display font-bold mb-1">Set a new password</h1>
+              <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl mb-1">Set a new password</h1>
               <p className="text-sm text-muted-foreground mb-6">
                 {ready
                   ? "Choose a strong password for your account."

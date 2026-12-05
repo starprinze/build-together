@@ -148,7 +148,7 @@ export default function AdminNotifications() {
     <div>
       <Composer onSent={load} />
       <div className="flex items-center justify-between mb-6 mt-6 flex-wrap gap-3">
-        <h1 className="text-2xl font-display font-bold flex items-center gap-2">
+        <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl flex items-center gap-2">
           <Bell className="h-6 w-6" /> Notifications
         </h1>
         <div className="flex items-center gap-2">

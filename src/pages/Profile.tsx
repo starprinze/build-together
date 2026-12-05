@@ -79,7 +79,7 @@ export default function Profile() {
   return (
     <div className="container py-8 sm:py-12 max-w-3xl space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-2xl sm:text-3xl font-display font-bold">My Profile</h1>
+        <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">My Profile</h1>
         <Card className="px-4 py-2 flex items-center gap-2 bg-gradient-court text-primary-foreground shadow-court">
           <Trophy className="h-4 w-4" />
           <span className="font-display font-bold text-lg">{points}</span>

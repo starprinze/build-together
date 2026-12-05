@@ -184,7 +184,7 @@ export default function AdminTeams() {
 
   return (
     <div>
-      <h1 className="text-2xl font-display font-bold mb-6">Teams</h1>
+      <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl mb-6">Teams</h1>
       <div className="mb-6 max-w-xs">
         <Label>Event</Label>
         <Select value={eventId} onValueChange={setEventId}>

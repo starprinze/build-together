@@ -46,7 +46,7 @@ export default function AdminSettings() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-display font-bold mb-6">Settings</h1>
+      <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl mb-6">Settings</h1>
 
       <Card className="p-6 shadow-card">
         <div className="flex items-center gap-2 mb-1">

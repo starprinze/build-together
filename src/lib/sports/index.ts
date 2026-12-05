@@ -61,6 +61,10 @@ export interface SportProfile {
   tieBreakers: Array<"diff" | "pointsFor" | "wins" | "headToHead">;
   /** Live-timeline event types relevant to this sport. */
   eventTypes: MatchEventType[];
+  /** False when the two-sided match/result model cannot represent this sport correctly yet. */
+  available?: boolean;
+  /** Why the sport is not yet selectable for new tournaments. */
+  unavailableReason?: string;
 }
 
 // ----------------------------------------------------------------------------
@@ -182,6 +186,8 @@ export const SPORT_PROFILES: Record<string, SportProfile> = {
   },
   athletics: {
     id: "athletics",
+    available: false,
+    unavailableReason: "Needs multi-competitor heats and timed results",
     name: "Athletics",
     icon: "🏃",
     category: "individual",
@@ -198,6 +204,8 @@ export const SPORT_PROFILES: Record<string, SportProfile> = {
   },
   chess: {
     id: "chess",
+    available: false,
+    unavailableReason: "Needs half-point draws in standings",
     name: "Chess",
     icon: "♟️",
     category: "individual",
@@ -214,6 +222,8 @@ export const SPORT_PROFILES: Record<string, SportProfile> = {
   },
   esports: {
     id: "esports",
+    available: false,
+    unavailableReason: "Needs map/game series scoring",
     name: "Esports",
     icon: "🎮",
     category: "team",
@@ -248,6 +258,11 @@ export function normalizeSportKey(sport?: string | null): string {
 /** Resolve a SportProfile from any free-text sport value. Never throws. */
 export function getSportProfile(sport?: string | null): SportProfile {
   return SPORT_PROFILES[normalizeSportKey(sport)] ?? DEFAULT_SPORT_PROFILE;
+}
+
+/** Whether a sport can be chosen for a new tournament. */
+export function isSportAvailable(profile: SportProfile): boolean {
+  return profile.available !== false;
 }
 
 /** All profiles as a stable, alphabetized list for pickers. */

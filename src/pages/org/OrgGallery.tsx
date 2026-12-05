@@ -46,7 +46,7 @@ export default function OrgGallery() {
   return (
     <div className="max-w-4xl space-y-6">
       <header>
-        <h1 className="text-2xl font-display font-bold">Gallery</h1>
+        <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Gallery</h1>
         <p className="text-sm text-muted-foreground">Media for each of your events. Open an event to upload and manage photos.</p>
       </header>
 

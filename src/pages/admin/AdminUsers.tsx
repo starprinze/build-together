@@ -250,7 +250,7 @@ export default function AdminUsers() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-display font-bold">Role &amp; Access Management</h1>
+          <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Role &amp; Access Management</h1>
           <p className="text-sm text-muted-foreground">
             Manage platform roles, organization access, and account status.
           </p>

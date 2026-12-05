@@ -175,7 +175,7 @@ export default function OrgSettings() {
           <Building2 className="h-5 w-5" />
         </span>
         <div>
-          <h1 className="text-2xl font-display font-bold">Organization Settings</h1>
+          <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Organization Settings</h1>
           <p className="text-sm text-muted-foreground">Manage your organization profile.</p>
         </div>
       </header>

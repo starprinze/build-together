@@ -1,26 +1,85 @@
-# Sportified — setup & deployment
+# Sportified — Netlify deployment
 
-## Backend
-Runs on Lovable Cloud (database, auth, storage, realtime, functions). The browser only uses the public URL and publishable key in `.env`; data is protected by row-level security.
+## Current architecture
 
-## Auth redirect URLs
-Add your site URL and `<site>/reset-password` as allowed redirect URLs (preview, published and any custom domain).
+Sportified is a React 18 + Vite 5 single-page application. The existing Lovable Cloud backend provides authentication, the database, row-level security, storage, realtime and edge functions. Netlify hosts only the frontend build; it does not replace or duplicate the backend.
 
-## First Super Admin
-`uwemmarvelous6@gmail.com` is granted Super Admin automatically once that account's email is confirmed. There is no public "claim admin" button. Further admins are granted from Super Admin → Roles & Permissions.
+The production frontend is built into `dist`. No server-side application runs on Netlify.
 
-## Media
-- Gallery: Cloudinary unsigned upload widget. Set `cloudinary_cloud_name` and `cloudinary_upload_preset` in Super Admin → Settings. Both are public values; never put the Cloudinary API secret in the app.
-- Team logos / event photos: storage buckets `team-logos`, `event-photos`.
-- Live streams: YouTube links embedded only (manual Scheduled / Live / Ended). No YouTube API.
+## Required Netlify settings
 
-## Netlify
-Build command `npm run build`, publish directory `dist`, SPA redirect `/* /index.html 200`, env vars `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`.
+The repository root contains `netlify.toml` with these settings:
 
-## Verification checklist
-- Signed out: only published tournaments visible; predicting asks to sign in.
-- Viewer: can predict until kick-off; cannot see others' picks until the match closes.
-- Scorer: can update scores and match events in their organisation only.
-- Organiser: can create/publish/archive tournaments in their organisation only.
-- Super Admin: full access everywhere.
-- Updating a score never finishes a match; Finish awards +10 once per correct pick.
+- **Build command:** `npm run build`
+- **Publish directory:** `dist`
+- **Node version:** 20
+- **SPA fallback:** `/*` serves `/index.html` with status 200, without overriding real files
+
+When importing the repository, Netlify reads this file automatically. If settings are entered manually instead, use the same values.
+
+## Required environment variables
+
+Add all three variables in **Netlify → Site configuration → Environment variables**, for the Production context (and Deploy Previews if those should use the same backend):
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Public URL of the existing Lovable Cloud backend |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Public browser/publishable key for that backend |
+| `VITE_SUPABASE_PROJECT_ID` | Existing backend project identifier used by the integration |
+
+Use the values already configured for this project. `.env.example` lists the required names with intentionally blank values. These Vite values are embedded in the browser bundle at build time, so a production deploy is required after changing them.
+
+**Never** put a service-role key, database password, Cloudinary API secret or any other private credential in Netlify `VITE_*` variables, frontend source, or a committed `.env` file.
+
+## Authentication redirects
+
+Keep the existing Lovable Cloud authentication settings and add the Netlify site's allowed redirect URLs:
+
+- `https://<your-netlify-site>/*` for sign-in and OAuth return URLs
+- `https://<your-netlify-site>/reset-password` for password recovery
+- Add the equivalent custom-domain URLs if a custom domain is connected
+
+The callback path used by the app must remain on the same public origin as the Netlify site. Do not redirect OAuth directly to an organiser or Super Admin page. Test sign-in and password reset on the deployed Netlify URL before inviting users.
+
+## Media configuration
+
+- Gallery uploads use the Cloudinary unsigned upload widget. Configure `cloudinary_cloud_name` and `cloudinary_upload_preset` in **Super Admin → Settings**. These are public upload-widget values, not API secrets.
+- Team logos and event photos use the existing public `team-logos` and `event-photos` storage buckets.
+- Live streams support manually managed YouTube embeds only; there is no YouTube API integration.
+
+## Local verification before deployment
+
+Run these commands from the repository root:
+
+```sh
+npm run build
+npx tsc -b --noEmit
+npm run lint
+npm test
+```
+
+In the Lovable workspace, the equivalent TypeScript command is `oj typecheck -b --noEmit`. Do not treat a successful frontend build as proof that signed-in backend workflows were tested.
+
+## Post-deployment checks
+
+On the Netlify URL, verify at minimum:
+
+1. Public tournament discovery and a tournament detail page load while signed out.
+2. Refreshing a deep link such as `/events`, `/login` or a tournament URL does not return a Netlify 404.
+3. Sign-in, sign-out and password reset work with the configured backend.
+4. Organiser and Super Admin routes still enforce their existing access rules.
+5. Browser developer tools show no requests to an undefined backend URL.
+
+## Security review status
+
+The latest security scan in this launch pass reported no error- or warning-level findings. Two informational findings remain intentionally accepted: public read/list access for the `event-photos` and `team-logos` buckets, which support public galleries and branding. Both buckets are public by design; do not upload private documents or sensitive media to them. Targeted policy inspection confirmed that writes require the platform admin role.
+
+The individual function-execute linter warnings and their accepted reasons are documented in [SECURITY.md](SECURITY.md).
+
+## Complete source export
+
+The safest export is the complete repository after the final commit, including `src`, `public`, `supabase/functions`, `drizzle/migrations`, configuration files, `netlify.toml`, `.env.example`, `package.json` and the lockfiles. Exclude `.env`, `node_modules`, `dist`, `.git`, editor caches and old generated ZIP archives. Keep the existing backend and its migration history; importing source alone does not create or migrate a backend.
+
+## Verified limitations
+
+Signed-in browser workflows require an existing user session. If no session is available, report those flows as unverified rather than creating test users or claiming success from automated rule tests alone.

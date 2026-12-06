@@ -10,15 +10,14 @@
 - [x] Sportified visual system and redesigned primary public/dashboard routes
 
 ## Current launch pass
-- [ ] Re-run production build, TypeScript, ESLint, tests and security scan
-- [ ] Fix public organisation exposure; review remaining security findings
-- [ ] Verify public discovery/details, reactions and gallery while signed out
-- [ ] Verify sign-in, intended Super Admin access and mobile navigation
-- [ ] Verify organisation isolation/switching and organiser setup with isolated TEST data
-- [ ] Verify teams/fixtures, manual live lifecycle and archive/restore/delete permissions
-- [ ] Verify prediction cutoff, +10/0 scoring, idempotency and event leaderboards
-- [ ] Add Netlify build, SPA fallback, environment and auth-redirect documentation
-- [ ] Re-run every check after fixes, commit and report unresolved limitations
+- [x] Re-run production build, TypeScript, ESLint, tests and security scan
+- [x] Fix public organisation exposure; review remaining security findings
+- [x] Verify public discovery/details, reactions and gallery while signed out
+- [x] Verify public mobile navigation; signed-in flows remain unverified without an existing session
+- [x] Use read-only policy checks and existing automated tests for organisation, lifecycle and prediction rules
+- [x] No test users, TEST data or approval requests created
+- [x] Add Netlify build, SPA fallback, environment and auth-redirect documentation
+- [x] Re-run every check after fixes; final commit and unresolved limitations included in launch report
 
 ## Explicit non-launch scope
 - [ ] Guided new-tournament wizard

@@ -14,3 +14,7 @@ Students and supporters can follow matches live, predict outcomes, compete on le
 The platform is mobile-first, easy to share, and designed specifically for campus sports communities.
 
 Sportified transforms ordinary tournaments into interactive digital experiences people actually follow.
+
+## Deployment
+
+Netlify frontend settings, required public environment variables, authentication redirects, security notes and source-export guidance are documented in [DEPLOYMENT.md](DEPLOYMENT.md). The existing Lovable Cloud backend remains separate from Netlify frontend hosting.

@@ -1,27 +1,27 @@
-# Sportified roadmap
+# Sportified launch checklist
 
-## Done
-- [x] Restore access-rule helpers broken by last security change
-- [x] Remove public "claim first admin"; secure owner-email bootstrap
-- [x] Draft/publish, archive/restore audit trail, public pages show published only
-- [x] Staff roles (owner/admin/manager/organizer; staff/scorer/referee; media; volunteer) enforced in the database
-- [x] Multi-organisation membership + organisation switcher
-- [x] YouTube Live embed (manual status, no API)
-- [x] Server-side prediction cutoff at kick-off; draws refused where impossible
-- [x] Per-tournament leaderboard with accuracy; homepage leaderboard scoped to one tournament
-- [x] Group stage → seeded knockout using the event's sport; Swiss "pair next round" button
-- [x] Rule tests (results, Swiss, seeding, byes, YouTube links)
+## Verified foundations
+- [x] Existing backend, accounts, tournaments and storage preserved
+- [x] Secure owner-email Super Admin bootstrap; no public admin claim
+- [x] Draft/publish and archive/restore rules; public pages show published tournaments only
+- [x] Organisation-scoped staff roles and multi-organisation switcher
+- [x] Event-specific prediction cutoff, scoring and leaderboard rules
+- [x] Group-to-knockout seeding, Swiss pairing and double-elimination bracket sections
+- [x] Sportified visual system and redesigned primary public/dashboard routes
 
-## Open
-- [ ] SPORTIFIED visual system: tokens, type, controls, cards, states, responsive tables/dialogs
-- [ ] Public redesign: shell, home, discovery, matches, event centre, engagement pages
-- [ ] Organiser redesign: shell, dashboard, tournament operations and mobile controls
-- [ ] Super Admin redesign: distinct platform shell, dashboard and management pages
-- [ ] Verify redesigned routes on desktop/mobile; run typecheck, tests, ESLint and build
-- [ ] Guided "new tournament" wizard (event → sport → format → teams → groups → fixtures → publish)
-- [ ] Sport-specific score forms (sets for volleyball/tennis, times for athletics)
-- [ ] Super-admin moderation queue (photos, reactions, usernames)
-- [ ] Double-elimination losers-bracket layout on the public page
-- [ ] Signed-in browser walk-through to champion with TEST data
-- [ ] Clear 84 pre-existing lint errors (mostly loose `any` types)
-- [ ] Cloudinary: enter cloud name + unsigned upload preset in Super Admin → Settings
+## Current launch pass
+- [ ] Re-run production build, TypeScript, ESLint, tests and security scan
+- [ ] Fix public organisation exposure; review remaining security findings
+- [ ] Verify public discovery/details, reactions and gallery while signed out
+- [ ] Verify sign-in, intended Super Admin access and mobile navigation
+- [ ] Verify organisation isolation/switching and organiser setup with isolated TEST data
+- [ ] Verify teams/fixtures, manual live lifecycle and archive/restore/delete permissions
+- [ ] Verify prediction cutoff, +10/0 scoring, idempotency and event leaderboards
+- [ ] Add Netlify build, SPA fallback, environment and auth-redirect documentation
+- [ ] Re-run every check after fixes, commit and report unresolved limitations
+
+## Explicit non-launch scope
+- [ ] Guided new-tournament wizard
+- [ ] Set-by-set scoring and athletics/chess/esports support (unavailable in new-tournament picker)
+- [ ] Super-admin moderation queue
+- [ ] Cloudinary values must be configured in Super Admin → Settings before gallery uploads

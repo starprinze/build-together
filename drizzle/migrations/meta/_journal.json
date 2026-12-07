@@ -29,6 +29,13 @@
       "when": 1796595991735,
       "tag": "0003_restrict_organization_and_config_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796669538191,
+      "tag": "0004_predictions_require_published_event",
+      "breakpoints": true
     }
   ]
 }

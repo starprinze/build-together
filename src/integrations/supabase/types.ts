@@ -124,53 +124,89 @@ export type Database = {
       events: {
         Row: {
           archived_at: string | null
+          city: string | null
+          country: string | null
           cover_url: string | null
           created_at: string
+          currency: string | null
           description: string | null
           end_date: string
           format: Database["public"]["Enums"]["fixture_format"]
           id: string
           is_featured: boolean
           is_published: boolean
+          lifecycle: Database["public"]["Enums"]["tournament_lifecycle"]
           name: string
           organization_id: string | null
+          registration_capacity: number | null
+          registration_closes_at: string | null
+          registration_fee_minor: number | null
+          registration_opens_at: string | null
+          season_label: string | null
+          season_year: number | null
+          slug: string | null
           sport: string
           start_date: string
+          state_region: string | null
           status: Database["public"]["Enums"]["event_status"]
           venue: string | null
         }
         ComputedFields: never
         Insert: {
           archived_at?: string | null
+          city?: string | null
+          country?: string | null
           cover_url?: string | null
           created_at?: string
+          currency?: string | null
           description?: string | null
           end_date: string
           format?: Database["public"]["Enums"]["fixture_format"]
           id?: string
           is_featured?: boolean
           is_published?: boolean
+          lifecycle: Database["public"]["Enums"]["tournament_lifecycle"]
           name: string
           organization_id?: string | null
+          registration_capacity?: number | null
+          registration_closes_at?: string | null
+          registration_fee_minor?: number | null
+          registration_opens_at?: string | null
+          season_label?: string | null
+          season_year?: number | null
+          slug?: string | null
           sport: string
           start_date: string
+          state_region?: string | null
           status?: Database["public"]["Enums"]["event_status"]
           venue?: string | null
         }
         Update: {
           archived_at?: string | null
+          city?: string | null
+          country?: string | null
           cover_url?: string | null
           created_at?: string
+          currency?: string | null
           description?: string | null
           end_date?: string
           format?: Database["public"]["Enums"]["fixture_format"]
           id?: string
           is_featured?: boolean
           is_published?: boolean
+          lifecycle?: Database["public"]["Enums"]["tournament_lifecycle"]
           name?: string
           organization_id?: string | null
+          registration_capacity?: number | null
+          registration_closes_at?: string | null
+          registration_fee_minor?: number | null
+          registration_opens_at?: string | null
+          season_label?: string | null
+          season_year?: number | null
+          slug?: string | null
           sport?: string
           start_date?: string
+          state_region?: string | null
           status?: Database["public"]["Enums"]["event_status"]
           venue?: string | null
         }
@@ -187,6 +223,7 @@ export type Database = {
       groups: {
         Row: {
           created_at: string
+          discipline_id: string | null
           event_id: string
           id: string
           name: string
@@ -197,6 +234,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          discipline_id?: string | null
           event_id: string
           id?: string
           name: string
@@ -206,6 +244,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          discipline_id?: string | null
           event_id?: string
           id?: string
           name?: string
@@ -214,6 +253,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "groups_discipline_id_fkey"
+            columns: ["discipline_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_disciplines"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "groups_event_id_fkey"
             columns: ["event_id"]
@@ -338,6 +384,7 @@ export type Database = {
         Row: {
           bracket: string
           created_at: string
+          discipline_id: string | null
           event_id: string
           generated: boolean
           group_id: string | null
@@ -363,6 +410,7 @@ export type Database = {
         Insert: {
           bracket?: string
           created_at?: string
+          discipline_id?: string | null
           event_id: string
           generated?: boolean
           group_id?: string | null
@@ -387,6 +435,7 @@ export type Database = {
         Update: {
           bracket?: string
           created_at?: string
+          discipline_id?: string | null
           event_id?: string
           generated?: boolean
           group_id?: string | null
@@ -409,6 +458,13 @@ export type Database = {
           winner_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "matches_discipline_id_fkey"
+            columns: ["discipline_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_disciplines"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "matches_event_id_fkey"
             columns: ["event_id"]
@@ -540,34 +596,46 @@ export type Database = {
       }
       organizations: {
         Row: {
+          city: string | null
+          country: string | null
           created_at: string
           description: string | null
           id: string
           logo_url: string | null
           name: string
+          org_type: string | null
           owner_id: string | null
           slug: string
+          state_region: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          city?: string | null
+          country?: string | null
           created_at?: string
           description?: string | null
           id?: string
           logo_url?: string | null
           name: string
+          org_type?: string | null
           owner_id?: string | null
           slug: string
+          state_region?: string | null
           updated_at?: string
         }
         Update: {
+          city?: string | null
+          country?: string | null
           created_at?: string
           description?: string | null
           id?: string
           logo_url?: string | null
           name?: string
+          org_type?: string | null
           owner_id?: string | null
           slug?: string
+          state_region?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -726,6 +794,7 @@ export type Database = {
           captain: string
           created_at: string
           department: string
+          discipline_id: string | null
           event_id: string
           id: string
           logo_url: string | null
@@ -737,6 +806,7 @@ export type Database = {
           captain: string
           created_at?: string
           department: string
+          discipline_id?: string | null
           event_id: string
           id?: string
           logo_url?: string | null
@@ -747,6 +817,7 @@ export type Database = {
           captain?: string
           created_at?: string
           department?: string
+          discipline_id?: string | null
           event_id?: string
           id?: string
           logo_url?: string | null
@@ -755,7 +826,68 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "teams_discipline_id_fkey"
+            columns: ["discipline_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_disciplines"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "teams_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournament_disciplines: {
+        Row: {
+          category: string | null
+          config: NonNullable<Json>
+          created_at: string
+          event_id: string
+          format: Database["public"]["Enums"]["fixture_format"]
+          id: string
+          is_default: boolean
+          name: string
+          registration_capacity: number | null
+          sort_order: number
+          sport: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          config?: NonNullable<Json>
+          created_at?: string
+          event_id: string
+          format?: Database["public"]["Enums"]["fixture_format"]
+          id?: string
+          is_default?: boolean
+          name: string
+          registration_capacity?: number | null
+          sort_order?: number
+          sport: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          config?: NonNullable<Json>
+          created_at?: string
+          event_id?: string
+          format?: Database["public"]["Enums"]["fixture_format"]
+          id?: string
+          is_default?: boolean
+          name?: string
+          registration_capacity?: number | null
+          sort_order?: number
+          sport?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_disciplines_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
@@ -873,6 +1005,14 @@ export type Database = {
         | "admin"
         | "manager"
         | "scorer"
+      tournament_lifecycle:
+        | "draft"
+        | "registration_open"
+        | "registration_closed"
+        | "upcoming"
+        | "active"
+        | "completed"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1037,6 +1177,15 @@ export const Constants = {
         "admin",
         "manager",
         "scorer",
+      ],
+      tournament_lifecycle: [
+        "draft",
+        "registration_open",
+        "registration_closed",
+        "upcoming",
+        "active",
+        "completed",
+        "cancelled",
       ],
     },
   },

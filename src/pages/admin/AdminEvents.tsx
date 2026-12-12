@@ -124,7 +124,9 @@ export default function AdminEvents() {
         toast.success("Event updated");
       } else {
         // Stamp the event with the organizer's organization so it stays isolated.
-        const payload = managedOrgId ? { ...form, organization_id: managedOrgId } : form;
+        const lifecycle = form.status === "ongoing" ? "active" : form.status === "upcoming" ? "upcoming" : "completed";
+        const base = { ...form, lifecycle } as const;
+        const payload = managedOrgId ? { ...base, organization_id: managedOrgId } : base;
         const { error } = await supabase.from("events").insert(payload);
         if (error) throw error;
         toast.success("Event created");

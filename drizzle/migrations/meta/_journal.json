@@ -36,6 +36,13 @@
       "when": 1796669538191,
       "tag": "0004_predictions_require_published_event",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797036909566,
+      "tag": "0005_phase1_tournament_foundation",
+      "breakpoints": true
     }
   ]
 }

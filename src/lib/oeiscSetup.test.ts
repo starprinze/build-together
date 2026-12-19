@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
-// Guards the OEISC Season 1 (TEST) setup scripts. They are tenant data, run by hand
-// against the live backend, so these checks pin the safety promises made in their headers.
+// Guards the OEISC Season 1 (TEST) setup scripts. They are tenant data, run by hand against the
+// live backend, so these checks pin the safety promises made in their headers.
 const strip = (sql: string) => sql.replace(/--[^\n]*/g, "");
-const seedRaw = readFileSync("scripts/setup/oeisc-2027-season1-test.sql", "utf8");
+const seedRaw = readFileSync("scripts/setup/oeisc-2027-clean-test.sql", "utf8");
 const auditRaw = readFileSync("scripts/setup/oeisc-2027-audit.sql", "utf8");
 const seed = strip(seedRaw);
 const audit = strip(auditRaw);
@@ -21,42 +21,41 @@ describe("OEISC seed script – safety", () => {
     expect(seed).not.toMatch(/\b(INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+auth\./i);
   });
 
-  it("only updates the event's blank season fields and seeded players' captain flag", () => {
+  it("only repairs a missing captain flag; no other UPDATE anywhere", () => {
     const updates = [...seed.matchAll(/\bUPDATE\s+(public\.)?(\w+)/gi)].map((m) => m[2]);
-    expect(updates.sort()).toEqual(["events", "players"]);
-    expect(seed).toMatch(/season_label\s*=\s*COALESCE\(season_label/);
-    expect(seed).toMatch(/season_year\s*=\s*COALESCE\(season_year/);
+    expect(updates).toEqual(["players"]);
+    expect(seed).toMatch(/SET is_captain = true WHERE team_id = v_team AND name = v_lead/);
   });
 
-  it("only deletes the team_registered notifications of teams it inserted itself", () => {
+  it("never deletes teams, players, fixtures or events; only its own new-team notifications", () => {
     const deletes = [...seed.matchAll(/\bDELETE\s+FROM\s+(public\.)?(\w+)/gi)].map((m) => m[2]);
     expect(deletes).toEqual(["notifications"]);
     expect(seed).toMatch(/type = 'team_registered' AND team_id = ANY \(v_new_teams\)/);
   });
 
-  it("is idempotent: every insert is guarded", () => {
-    expect(seed).toMatch(/ON CONFLICT \(event_id, name\) DO NOTHING/);
-    // players and matches use INSERT ... SELECT ... WHERE NOT EXISTS; teams/groups are looked up first
+  it("is idempotent: every insert is guarded by a lookup or NOT EXISTS", () => {
     expect((seed.match(/WHERE NOT EXISTS/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(seed).toMatch(/IF v_ev IS NULL THEN/);
     expect(seed).toMatch(/IF v_team IS NULL THEN/);
     expect(seed).toMatch(/IF v_gid IS NULL THEN/);
   });
 
-  it("looks up the organisation and event instead of creating or guessing them", () => {
-    expect(seed).not.toMatch(/INSERT\s+INTO\s+public\.(organizations|events)\b/i);
+  it("looks up the organisation and existing event, never creates or edits them", () => {
+    expect(seed).not.toMatch(/INSERT\s+INTO\s+public\.organizations\b/i);
+    expect(seed).not.toMatch(/\bUPDATE\s+(public\.)?(events|organizations)\b/i);
     expect(seed).toMatch(/Expected exactly one organisation/);
     expect(seed).toMatch(/Expected exactly one Oredo/);
   });
 
-  it("aborts on a school-team duplicate risk unless explicitly overridden", () => {
-    expect(seed).toMatch(/oeisc\.allow_existing_teams/);
-    expect(seed).toMatch(/School teams already exist in this event/);
+  it("creates only unpublished draft test events, one per sport, in group + knockout format", () => {
+    expect(seed).toMatch(/'group_knockout', p_start, p_end, v_org_id, 'Season 1', 2027,\s+'draft', false/);
+    expect((seed.match(/OEISC Season 1 \(TEST\) –/g) ?? []).length).toBeGreaterThanOrEqual(4);
   });
 
-  it("keeps fixtures upcoming and result-free, outside the knockout bracket", () => {
-    expect(seed).toMatch(/'pending', 'group', false/);
-    expect(seed).not.toMatch(/\b(score_a|score_b|winner_id|result)\s*=/);
-    expect(seed).toMatch(/must have 45 fixtures/);
+  it("inserts fixtures as pending, manual (protected from regeneration), in the group bracket", () => {
+    expect(seed).toMatch(/'pending', 'group', false, 1, 'TEST fixture'/);
+    expect(seed).not.toMatch(/\b(score_a|score_b|winner_id|result)\s*=\s*[^=]/);
+    expect(seed).toMatch(/expected 10 for a group of 5/);
   });
 
   it("contains no secrets", () => {
@@ -83,14 +82,13 @@ describe("OEISC seed script – content", () => {
     expect(seed).not.toMatch(/\b(Oredo|Egor)\s+(group|zone|pool)/i);
   });
 
-  it("covers the four sports", () => {
-    for (const sport of ["Football", "Volleyball", "Table Tennis", "Athletics"]) {
-      expect(seed).toContain(`'${sport}'`);
-    }
+  it("covers football, volleyball and table tennis; athletics is deliberately absent", () => {
+    for (const sport of ["Football", "Volleyball", "Table Tennis"]) expect(seed).toContain(`'${sport}'`);
+    expect(seed).not.toMatch(/Athletics/i);
   });
 
   it("marks every record as TEST", () => {
-    expect(seed).toMatch(/'test_data', true/);
+    expect(seed).toMatch(/TEST\/DEMO mock competition/);
     expect(seed).toMatch(/\(TEST\)/);
     expect(seed).toMatch(/'TEST fixture'/);
   });

@@ -532,6 +532,7 @@ export default function AdminUsers() {
                 <SelectContent>
                   <SelectItem value="organizer">Organizer</SelectItem>
                   <SelectItem value="staff">Staff</SelectItem>
+                  <SelectItem value="scorer">Scorer</SelectItem>
                   <SelectItem value="referee">Referee</SelectItem>
                   <SelectItem value="media">Media</SelectItem>
                   <SelectItem value="volunteer">Volunteer</SelectItem>

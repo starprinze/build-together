@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:env": "node scripts/check-env.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.1",

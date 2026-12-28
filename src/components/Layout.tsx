@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, User as UserIcon, Sun, Moon, Shield, Building2, ArrowUpRight } from "lucide-react";
+import { LogOut, User as UserIcon, Sun, Moon, Shield, Building2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { Button } from "@/components/ui/button";
@@ -60,8 +60,9 @@ export default function Layout() {
               </>
             ) : (
               <>
+                <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex"><Link to="/admin/login">For organisers</Link></Button>
                 <Button asChild size="sm" variant="ghost" className="hidden sm:inline-flex"><Link to={`/login?redirect=${authRedirect}`}>Sign in</Link></Button>
-                <Button asChild size="sm"><Link to={`/login?mode=signup&redirect=${authRedirect}`}>Join the game <ArrowUpRight /></Link></Button>
+                <Button asChild size="sm"><Link to={`/login?mode=signup&redirect=${authRedirect}`}>Sign up</Link></Button>
               </>
             )}
           </div>
@@ -72,7 +73,7 @@ export default function Layout() {
         <div className="container grid gap-8 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:py-12">
           <div>
             <Brand />
-            <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">The tournament platform for live scores, connected communities and every decisive moment.</p>
+            <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">Tournament management for schools and campuses: teams, fixtures, brackets, live scores and standings in one place.</p>
           </div>
           <div>
             <p className="eyebrow mb-3">Explore</p>
@@ -81,13 +82,13 @@ export default function Layout() {
             </div>
           </div>
           <div>
-            <p className="eyebrow mb-3">Sportified</p>
+            <p className="eyebrow mb-3">Sportlified</p>
             <div className="grid gap-2 text-sm text-muted-foreground">
-              <Link className="hover:text-foreground" to="/about">About the platform</Link><Link className="hover:text-foreground" to="/gallery">Community gallery</Link><Link className="hover:text-foreground" to="/admin/login">Organiser sign in</Link>
+              <Link className="hover:text-foreground" to="/about">About the platform</Link><Link className="hover:text-foreground" to="/gallery">Community gallery</Link><Link className="hover:text-foreground" to="/admin/login?mode=signup">Run a tournament</Link><Link className="hover:text-foreground" to="/admin/login">Organiser sign in</Link>
             </div>
           </div>
         </div>
-        <div className="border-t border-border"><div className="container flex flex-col gap-1 py-4 text-[11px] uppercase tracking-[0.12em] text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} Sportified</span><span>Every match. Every moment.</span></div></div>
+        <div className="border-t border-border"><div className="container flex flex-col gap-1 py-4 text-[11px] uppercase tracking-[0.12em] text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} Sportlified</span><span>Run your tournament. Follow every match.</span></div></div>
       </footer>
       <MobileBottomNav />
       <FloatingDashboardButton />

@@ -1,6 +1,6 @@
-Sportified helps schools and tournament organizers manage campus sports competitions digitally in one place.
+Sportlified helps schools and tournament organizers manage campus sports competitions digitally in one place.
 
-Instead of updating scores manually across WhatsApp groups and scattered platforms, Sportified allows organizers to:
+Instead of updating scores manually across WhatsApp groups and scattered platforms, Sportlified allows organizers to:
 
 • create tournaments
 • generate fixtures
@@ -13,7 +13,7 @@ Students and supporters can follow matches live, predict outcomes, compete on le
 
 The platform is mobile-first, easy to share, and designed specifically for campus sports communities.
 
-Sportified transforms ordinary tournaments into interactive digital experiences people actually follow.
+Sportlified transforms ordinary tournaments into interactive digital experiences people actually follow.
 
 ## Deployment
 

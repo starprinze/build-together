@@ -38,7 +38,7 @@ export default function SuperAdminReports() {
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "sportified-events.csv";
+    a.download = "sportlified-events.csv";
     a.click();
     URL.revokeObjectURL(url);
   };

@@ -1,4 +1,4 @@
-# Sportified — launch security review
+# Sportlified — launch security review
 
 ## Fresh scanner result
 

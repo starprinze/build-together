@@ -79,7 +79,7 @@ export default function Login() {
         <span className="grid place-items-center h-10 w-10 rounded-lg bg-gradient-court text-primary-foreground shadow-court">
           <Trophy className="h-5 w-5" />
         </span>
-        Sportified
+        Sportlified
       </Link>
 
       <p className="eyebrow mb-3 text-center">{adminMode ? "Organiser access" : "Fan account"}</p>
@@ -88,10 +88,10 @@ export default function Login() {
           {mode === "signin"
             ? adminMode
               ? "Organizer sign in"
-              : "Sign in to Sportified"
+              : "Sign in to Sportlified"
             : adminMode
               ? "Create organizer account"
-              : "Create your Sportified account"}
+              : "Create your Sportlified account"}
         </h1>
         <p className="text-sm text-muted-foreground mb-6">
           {mode === "signin"

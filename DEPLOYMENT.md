@@ -1,8 +1,8 @@
-# Sportified — Netlify deployment
+# Sportlified — Netlify deployment
 
 ## Current architecture
 
-Sportified is a React 18 + Vite 5 single-page application. The existing Lovable Cloud backend provides authentication, the database, row-level security, storage, realtime and edge functions. Netlify hosts only the frontend build; it does not replace or duplicate the backend.
+Sportlified is a React 18 + Vite 5 single-page application. The existing Lovable Cloud backend provides authentication, the database, row-level security, storage, realtime and edge functions. Netlify hosts only the frontend build; it does not replace or duplicate the backend.
 
 The production frontend is built into `dist`. No server-side application runs on Netlify.
 

@@ -72,7 +72,7 @@ export default function DashboardShell({ tagline, brandIcon: BrandIcon, roleLabe
             </Sheet>
             <div className="min-w-0">
               <p className="truncate font-display text-lg font-semibold uppercase tracking-wide">{current?.label ?? tagline}</p>
-              <p className="hidden text-[10px] uppercase tracking-[0.14em] text-muted-foreground sm:block">Sportified / {tagline}</p>
+              <p className="hidden text-[10px] uppercase tracking-[0.14em] text-muted-foreground sm:block">Sportlified / {tagline}</p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">

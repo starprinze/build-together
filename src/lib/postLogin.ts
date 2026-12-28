@@ -20,3 +20,10 @@ export function destinationForAccess(opts: {
   if (opts.organiserEntry && roles.length === 0) return "/organizer"; // shows "create your organisation"
   return "/";
 }
+
+/** Only same-site paths may be used as a post-login redirect (blocks open redirects). */
+export function safeRedirect(value: string | null | undefined): string | null {
+  if (!value) return null;
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\") || /[\t\r\n]/.test(value)) return null;
+  return value;
+}

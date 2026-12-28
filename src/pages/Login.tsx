@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Trophy } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { destinationForAccess } from "@/lib/postLogin";
+import { destinationForAccess, safeRedirect } from "@/lib/postLogin";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -19,7 +19,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
-  const explicitRedirect = searchParams.get("redirect");
+  const explicitRedirect = safeRedirect(searchParams.get("redirect"));
   const redirectTo = explicitRedirect || "/profile";
   const adminMode = searchParams.get("admin") === "1" || location.pathname === "/admin/login";
 

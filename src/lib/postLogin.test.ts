@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { destinationForAccess as d } from "./postLogin";
+import { destinationForAccess as d, safeRedirect } from "./postLogin";
 
 const base = { isSuperAdmin: false, ownsOrganisation: false, memberships: [] as { role: string }[] };
 describe("post-login destination", () => {
@@ -15,4 +15,10 @@ describe("post-login destination", () => {
   it("media goes home", () => expect(d({ ...base, memberships: [{ role: "media" }] })).toBe("/"));
   it("new organiser at organiser sign-in is sent to onboarding", () =>
     expect(d({ ...base, organiserEntry: true })).toBe("/organizer"));
+});
+
+describe("safeRedirect", () => {
+  it("accepts same-site paths", () => expect(safeRedirect("/organizer/teams?x=1")).toBe("/organizer/teams?x=1"));
+  for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "/a\tb", "javascript:alert(1)", "", null])
+    it(`rejects ${JSON.stringify(bad)}`, () => expect(safeRedirect(bad as string | null)).toBeNull());
 });

@@ -153,8 +153,69 @@ export function createMemoryDb(seed: Record<string, Row[]>) {
     }
   }
 
+  type RpcResult = { data: null; error: { message: string } | null };
+  const fail = (message: string): RpcResult => ({ data: null, error: { message } });
+
+  // JS mirror of public._apply_match_placements (supabase/migrations/20261228090000_*.sql).
+  // The real SQL is exercised against Postgres in scripts/test/; this keeps the engine
+  // tests honest about the same refusal rules.
+  function applyPlacements(eventId: string, placements: Row[], allowed: (string | null)[] | null): string | null {
+    const matches = (tables.matches ??= []);
+    const staged: Array<[Row, string, string | null]> = [];
+    for (const p of placements ?? []) {
+      const tgt = matches.find((m) => m.id === p.match_id);
+      if (!tgt || tgt.event_id !== eventId) return "Target fixture not found in this tournament";
+      if (tgt.locked) return "Fixture is locked";
+      const cur = tgt[p.slot] ?? null;
+      const team = p.team_id ?? null;
+      if (team === null) {
+        if (cur === null) continue;
+        if (allowed && !allowed.includes(cur)) return "The next fixture holds a team that did not come from this match";
+        if (tgt.status !== "pending") return "The next fixture has already started. Reopen it first.";
+      } else {
+        if (allowed && !allowed.includes(team)) return "Only the teams of this match can be advanced";
+        if (cur !== null && cur !== team) return "The next fixture already has a different team in that slot";
+      }
+      staged.push([tgt, p.slot, team]);
+    }
+    staged.forEach(([row, slot, team]) => (row[slot] = team));
+    return null;
+  }
+
+  const rpcs: Record<string, (args: Row) => RpcResult> = {
+    complete_match: (a) => {
+      const m = (tables.matches ?? []).find((r) => r.id === a._match_id);
+      if (!m) return fail("Match not found");
+      if (m.status === "cancelled") return fail("A cancelled match cannot be completed");
+      if (a._score_a == null || a._score_b == null) return fail("Enter both scores");
+      if (!["team_a", "team_b", "draw"].includes(a._result)) return fail("Invalid result");
+      if ((a._result === "team_a" && a._winner_id !== m.team_a_id) || (a._result === "team_b" && a._winner_id !== m.team_b_id) || (a._result === "draw" && a._winner_id)) {
+        return fail("The winner does not match the result");
+      }
+      const err = applyPlacements(m.event_id, a._placements ?? [], [m.team_a_id, m.team_b_id]);
+      if (err) return fail(err);
+      Object.assign(m, { score_a: a._score_a, score_b: a._score_b, winner_id: a._winner_id, result: a._result, status: "completed" });
+      return { data: null, error: null };
+    },
+    reopen_match: (a) => {
+      const m = (tables.matches ?? []).find((r) => r.id === a._match_id);
+      if (!m) return fail("Match not found");
+      const err = applyPlacements(m.event_id, (a._clears ?? []).map((c: Row) => ({ ...c, team_id: null })), [m.team_a_id, m.team_b_id]);
+      if (err) return fail(err);
+      Object.assign(m, { status: "live", winner_id: null, result: null });
+      return { data: null, error: null };
+    },
+    apply_match_placements: (a) => {
+      const err = applyPlacements(a._event_id, a._placements ?? [], null);
+      return err ? fail(err) : { data: null, error: null };
+    },
+  };
+
   return {
     tables,
-    client: { from: (table: string) => new Query(table) },
+    client: {
+      from: (table: string) => new Query(table),
+      rpc: (name: string, args: Row) => Promise.resolve(rpcs[name] ? rpcs[name](args) : fail(`unknown function ${name}`)),
+    },
   };
 }

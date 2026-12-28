@@ -942,6 +942,25 @@ export type Database = {
       }
     }
     Functions: {
+      apply_match_placements: {
+        Args: { _event_id: string; _placements: Json }
+        Returns: undefined
+      }
+      complete_match: {
+        Args: {
+          _match_id: string
+          _score_a: number
+          _score_b: number
+          _result: string
+          _winner_id: string | null
+          _placements?: Json
+        }
+        Returns: undefined
+      }
+      reopen_match: {
+        Args: { _match_id: string; _clears?: Json }
+        Returns: undefined
+      }
       admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_manage_event: { Args: { _event_id: string }; Returns: boolean }
       can_manage_org: { Args: { _org_id: string }; Returns: boolean }

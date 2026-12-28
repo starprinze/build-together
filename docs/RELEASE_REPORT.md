@@ -21,7 +21,7 @@ main (6bf0525) ── 7c85a89 ── bbfe719 ── … 6 commits … ── fea
 
 | Item | Status | Evidence |
 |---|---|---|
-| Organiser sign-in, role landing, guards | COMPLETED (local) | 31 unit/component tests (landing per role, redirect safety, guard cases) |
+| Organiser sign-in, role landing, guards | COMPLETED (local) | 25 unit/component tests (landing per role, redirect safety, guard cases) |
 | Atomic result + knockout advance, reopen, error display | COMPLETED (local) | 34 database checks on a scratch Postgres incl. every role, org isolation, rollback on refusal; engine tests: single elim, double elim, **group → knockout**, reopen, draw refusal |
 | Team logo storage for organisers | COMPLETED (local) | 13 database checks incl. other-org, media, anon refusals |
 | Fixtures status filter, loading/empty/error | COMPLETED | 4 component tests incl. retry after error |

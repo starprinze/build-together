@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { BracketView, MatchRow, EventInfo } from "@/components/BracketView";
 import { GroupStagePanel } from "@/components/GroupStagePanel";
 import { cn } from "@/lib/utils";
+import { RoundFixtures } from "@/components/RoundFixtures";
+import { isKnockoutBracket } from "@/lib/bracket";
 import { StandingsTable } from "@/components/StandingsTable";
 import { MatchTimeline } from "@/components/MatchTimeline";
 import { MatchReactions } from "@/components/MatchReactions";
@@ -81,7 +83,7 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
       const [{ data: ev }, { count }] = await Promise.all([
         supabase
           .from("events")
-          .select("id,name,sport,start_date,end_date,status")
+          .select("id,name,sport,start_date,end_date,status,format")
           .eq("id", id)
           .maybeSingle(),
         supabase.from("teams").select("id", { count: "exact", head: true }).eq("event_id", id),
@@ -125,9 +127,11 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
     return <div className="container py-20 text-center text-muted-foreground">Loading bracket…</div>;
   if (!event) return <div className="container py-20 text-center">Event not found.</div>;
 
+  // League, round-robin, Swiss and custom events are lists of matchdays, not knockout brackets.
+  const leagueStyle = !!event.format && !isKnockoutBracket("main", event.format);
   const totalRounds = matches.length ? Math.max(...matches.map((m) => m.round)) : 0;
   const finalMatch = matches.find((m) => m.round === totalRounds);
-  const champion = totalRounds > 0 && finalMatch?.status === "completed" ? finalMatch.winner : null;
+  const champion = !leagueStyle && totalRounds > 0 && finalMatch?.status === "completed" ? finalMatch.winner : null;
   const sportProfile = getSportProfile(event.sport);
   const standings = computeStandings(matches, sportProfile);
   const matchIds = matches.map((m) => m.id);
@@ -204,7 +208,7 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
               <section className="min-w-0">
                 <div className="flex items-center gap-2 mb-4">
                   <span className="h-5 w-1 rounded-full bg-primary" />
-                  <h2 className="text-lg font-display font-bold">Knockout Stage</h2>
+                  <h2 className="text-lg font-display font-bold">{leagueStyle ? "Fixtures" : "Knockout Stage"}</h2>
                 </div>
                 {knockoutMatches.length === 0 ? (
                   <Card className="p-10 text-center rounded-xl">
@@ -218,6 +222,8 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
                         : "Check back when the tournament begins."}
                     </p>
                   </Card>
+                ) : leagueStyle ? (
+                  <RoundFixtures matches={knockoutMatches} onDetailsClick={(m) => setOpenMatch(m)} />
                 ) : (
                   (() => {
                     const sections = [

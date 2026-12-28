@@ -61,6 +61,7 @@ export function createMemoryDb(seed: Record<string, Row[]>) {
   class Query {
     private filters: Filter[] = [];
     private orders: { col: string; asc: boolean }[] = [];
+    private max: number | null = null;
     private op: "select" | "update" | "insert" | "delete" = "select";
     private payload: Row | Row[] | null = null;
     private selectStr = "*";
@@ -81,6 +82,10 @@ export function createMemoryDb(seed: Record<string, Row[]>) {
     }
     order(col: string, o: { ascending?: boolean } = {}) {
       this.orders.push({ col, asc: o.ascending !== false });
+      return this;
+    }
+    limit(n: number) {
+      this.max = n;
       return this;
     }
     update(patch: Row) {
@@ -134,6 +139,7 @@ export function createMemoryDb(seed: Record<string, Row[]>) {
           });
         }
       }
+      if (this.max !== null) affected = affected.slice(0, this.max);
       const shaped = affected.map((r) => project(this.table, r, this.selectStr));
       if (this.mode === "many") return { data: shaped, error: null };
       if (this.mode === "maybe") {

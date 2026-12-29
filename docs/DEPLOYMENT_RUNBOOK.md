@@ -85,3 +85,9 @@ Production project ref (from the previously committed config): `aqhkiooqeocjdjyr
 - Live E2E has been run only on a local scratch database, not on staging or production.
 - Adding scorers/referees is not self-service (see `docs/MEMBER_MANAGEMENT.md`).
 - Remaining dependency advisories are build/test tooling (see `docs/SECURITY_REPORT.md`).
+
+## 6. Production status (recorded 29 Dec 2026)
+
+Both migrations were applied to the production Lovable Cloud database (project "Build Together", ref `aqhkiooqeocjdjyravjd`) through the Lovable database tool, with the exact SQL of both files, and verified: 5 functions present, anon cannot execute any, guard trigger enabled, 3 logo policies present, row counts before/after identical (organisations 3, members 4, events 2, teams 18, matches 49, user_roles 2).
+
+Lovable warns these changes are not recorded in its own migration history. Both repo files are written to be safe to run again (CREATE OR REPLACE / DROP POLICY IF EXISTS), so a re-run after merge is harmless. If a later Lovable migration still fails with "already exists", contact Lovable support.

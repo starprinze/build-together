@@ -9,6 +9,7 @@
 -- tournament the caller can manage (super admin, org owner, or owner/admin/manager/
 -- organizer member). Existing admin policies and public read are left untouched;
 -- these policies are additive and do not widen access for anyone else.
+-- Safe to run more than once (the policies are dropped and recreated).
 
 CREATE OR REPLACE FUNCTION public.can_manage_team_logo_path(_name text)
 RETURNS boolean
@@ -28,15 +29,18 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.can_manage_team_logo_path(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.can_manage_team_logo_path(text) TO authenticated;
 
+DROP POLICY IF EXISTS "Organisers can upload team logos" ON storage.objects;
 CREATE POLICY "Organisers can upload team logos"
 ON storage.objects FOR INSERT TO authenticated
 WITH CHECK (bucket_id = 'team-logos' AND public.can_manage_team_logo_path(name));
 
+DROP POLICY IF EXISTS "Organisers can update team logos" ON storage.objects;
 CREATE POLICY "Organisers can update team logos"
 ON storage.objects FOR UPDATE TO authenticated
 USING (bucket_id = 'team-logos' AND public.can_manage_team_logo_path(name))
 WITH CHECK (bucket_id = 'team-logos' AND public.can_manage_team_logo_path(name));
 
+DROP POLICY IF EXISTS "Organisers can delete team logos" ON storage.objects;
 CREATE POLICY "Organisers can delete team logos"
 ON storage.objects FOR DELETE TO authenticated
 USING (bucket_id = 'team-logos' AND public.can_manage_team_logo_path(name));

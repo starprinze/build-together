@@ -1,6 +1,9 @@
+# The site is served from the prebuilt files in release/ (release 6ed3056), so
+# changes in src/ do not reach the site. To build from source again, set
+# command = "npm run build" and publish = "dist".
 [build]
-  command = "npm run build"
-  publish = "dist"
+  command = "echo 'Publishing prebuilt release 6ed3056'"
+  publish = "release"
 
 [build.environment]
   NODE_VERSION = "20"

@@ -4,14 +4,14 @@
 
 Sportified is a React 18 + Vite 5 single-page application. The existing Lovable Cloud backend provides authentication, the database, row-level security, storage, realtime and edge functions. Netlify hosts only the frontend build; it does not replace or duplicate the backend.
 
-The production frontend is built into `dist`. No server-side application runs on Netlify.
+The production frontend is currently served from the prebuilt files in `release/` (release 6ed3056), not built from `src`. No server-side application runs on Netlify.
 
 ## Required Netlify settings
 
 The repository root contains `netlify.toml` with these settings:
 
-- **Build command:** `npm run build`
-- **Publish directory:** `dist`
+- **Build command:** none needed; it only prints a message (use `npm run build` to build from source again)
+- **Publish directory:** `release` (use `dist` to build from source again)
 - **Node version:** 20
 - **SPA fallback:** `/*` serves `/index.html` with status 200, without overriding real files
 

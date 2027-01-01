@@ -47,9 +47,9 @@ export default function OrgDashboard() {
   useEffect(() => { void load(); }, [managedOrgId]);
 
   if (loading || busy) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, index) => <Card key={index} className="h-40 animate-pulse bg-muted" />)}</div>;
-  if (!user) return <div className="mx-auto max-w-xl py-12 text-center"><h1 className="font-display text-4xl font-bold uppercase">Sign in to continue</h1><p className="mt-3 text-muted-foreground">Create an account or sign in to start your organisation.</p><Button asChild className="mt-6"><Link to="/login?redirect=/organizer">Sign in</Link></Button></div>;
+  if (!user) return <div className="mx-auto max-w-xl py-12 text-center"><h1 className="font-display text-4xl font-semibold uppercase">Sign in to continue</h1><p className="mt-3 text-muted-foreground">Create an account or sign in to start your organisation.</p><Button asChild className="mt-6"><Link to="/login?redirect=/organizer">Sign in</Link></Button></div>;
   if (!managedOrgId && !isSuperAdmin) return <CreateOrganization onCreated={load} />;
-  if (!managedOrgId && isSuperAdmin) return <div className="mx-auto max-w-xl py-12 text-center"><h1 className="font-display text-4xl font-bold uppercase">Platform control</h1><p className="mt-3 text-muted-foreground">Open the platform-wide control centre.</p><Button asChild className="mt-6"><Link to="/super-admin">Open Super Admin</Link></Button></div>;
+  if (!managedOrgId && isSuperAdmin) return <div className="mx-auto max-w-xl py-12 text-center"><h1 className="font-display text-4xl font-semibold uppercase">Platform control</h1><p className="mt-3 text-muted-foreground">Open the platform-wide control centre.</p><Button asChild className="mt-6"><Link to="/super-admin">Open Super Admin</Link></Button></div>;
 
   const setup = [
     { label: "Create a tournament", done: counts.events > 0, to: "/organizer/events" },

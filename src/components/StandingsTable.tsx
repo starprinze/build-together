@@ -81,7 +81,7 @@ export function StandingsTable({
               >
                 {r.diff > 0 ? `+${r.diff}` : r.diff}
               </TableCell>
-              <TableCell className="text-center font-display font-bold">{r.points}</TableCell>
+              <TableCell className="text-center font-display font-semibold">{r.points}</TableCell>
             </TableRow>
           ))}
         </TableBody>

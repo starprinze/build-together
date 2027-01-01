@@ -79,12 +79,12 @@ export default function OrgPredictions() {
     <div className="max-w-4xl space-y-6">
       <header className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Predictions</h1>
+          <h1 className="font-display text-4xl font-semibold uppercase leading-[0.95] tracking-tight sm:text-5xl">Predictions</h1>
           <p className="text-sm text-muted-foreground">Fan engagement across your matches.</p>
         </div>
         <Card className="px-4 py-2 flex items-center gap-2">
           <Target className="h-4 w-4 text-primary" />
-          <span className="font-display font-bold text-lg">{total}</span>
+          <span className="font-display font-semibold text-lg">{total}</span>
           <span className="text-xs text-muted-foreground">total predictions</span>
         </Card>
       </header>
@@ -101,7 +101,7 @@ export default function OrgPredictions() {
               </div>
               <Badge variant="secondary" className="capitalize hidden sm:inline-flex">{m.status}</Badge>
               <div className="text-right">
-                <div className="font-display font-bold">{m.predictions}</div>
+                <div className="font-display font-semibold">{m.predictions}</div>
                 <div className="text-[11px] text-muted-foreground">predictions</div>
               </div>
             </div>

@@ -59,7 +59,7 @@ export default function CreateOrganization({ onCreated }: { onCreated?: () => vo
             <Building2 className="h-6 w-6" />
           </span>
           <div>
-            <h1 className="text-2xl font-display font-bold">Create your organization</h1>
+            <h1 className="text-2xl font-display font-semibold">Create your organization</h1>
             <p className="text-sm text-muted-foreground">
               Your organization owns its own events, teams, and leaderboards.
             </p>

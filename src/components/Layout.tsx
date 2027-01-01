@@ -73,7 +73,7 @@ export default function Layout() {
         <div className="container grid gap-8 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:py-12">
           <div>
             <Brand />
-            <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">Tournament management for schools and campuses: teams, fixtures, brackets, live scores and standings in one place.</p>
+            <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">Tournament management for organisers, teams, athletes and fans: teams, fixtures, brackets, live scores and standings in one place.</p>
           </div>
           <div>
             <p className="eyebrow mb-3">Explore</p>

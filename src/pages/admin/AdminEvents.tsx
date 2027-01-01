@@ -221,7 +221,7 @@ export default function AdminEvents() {
         />
       )}
       <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Events</h1>
+        <h1 className="font-display text-4xl font-semibold uppercase leading-[0.95] tracking-tight sm:text-5xl">Events</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button onClick={openCreate} className="shadow-court">

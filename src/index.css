@@ -127,7 +127,7 @@
 @layer components {
   .page-shell { @apply container py-7 sm:py-10 lg:py-12; }
   .eyebrow { @apply text-[11px] font-extrabold uppercase tracking-[0.2em] text-primary; }
-  .section-title { @apply font-display text-2xl font-bold uppercase tracking-wide sm:text-3xl; }
+  .section-title { @apply font-display text-2xl font-medium uppercase tracking-wide sm:text-3xl; }
   .surface-subtle { @apply border border-border bg-secondary/45; }
   .sport-grid {
     background-image: linear-gradient(hsl(var(--border) / 0.35) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border) / 0.35) 1px, transparent 1px);

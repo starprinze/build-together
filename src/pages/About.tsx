@@ -55,12 +55,12 @@ export default function About() {
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
             <Sparkles className="h-3.5 w-3.5 text-primary" /> About Sportlified
           </span>
-          <h1 className="mt-5 font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
+          <h1 className="mt-5 font-display text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.05]">
             Live Scores. Predictions.{" "}
             <span className="text-gradient-court">Tournament Energy.</span>
           </h1>
           <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Sportlified is a tournament platform for schools and campuses. Organisers run the draw, fixtures and scores, and everyone else follows the live brackets, results,
+            Sportlified is a digital platform for sports organisers, teams, athletes and fans. Organisers run the draw, fixtures and scores, and everyone else follows the live brackets, results,
             standings and predictions in one connected experience.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -76,7 +76,7 @@ export default function About() {
 
       {/* WHY */}
       <section className="container py-16 sm:py-20 max-w-4xl">
-        <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
+        <h2 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight">
           Why We Built Sportlified
         </h2>
         <p className="mt-4 text-muted-foreground sm:text-lg leading-relaxed">
@@ -108,7 +108,7 @@ export default function About() {
       <section className="border-t border-border bg-card/30">
         <div className="container py-16 sm:py-20">
           <div className="max-w-2xl">
-            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
+            <h2 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight">
               Core Features
             </h2>
             <p className="mt-3 text-muted-foreground">
@@ -135,7 +135,7 @@ export default function About() {
       {/* WHO IT'S FOR */}
       <section className="container py-16 sm:py-20">
         <div className="max-w-2xl">
-            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
+            <h2 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight">
               Built for Every Sports Community
           </h2>
           <p className="mt-3 text-muted-foreground">Sportlified is designed for:</p>
@@ -166,7 +166,7 @@ export default function About() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 py-1 text-xs font-medium text-muted-foreground">
               <Smartphone className="h-3.5 w-3.5 text-primary" /> Mobile-first
             </span>
-            <h2 className="mt-4 font-display text-2xl sm:text-4xl font-bold tracking-tight">
+            <h2 className="mt-4 font-display text-2xl sm:text-4xl font-semibold tracking-tight">
               Designed for Mobile First
             </h2>
             <p className="mt-4 text-muted-foreground sm:text-lg leading-relaxed">
@@ -184,11 +184,11 @@ export default function About() {
               <div className="flex-1 p-4 space-y-3">
                 <div className="flex items-center justify-between rounded-lg bg-card border border-border p-3">
                   <span className="text-sm font-medium">Team Alpha</span>
-                  <span className="font-display font-bold text-lg">24</span>
+                  <span className="font-display font-semibold text-lg">24</span>
                 </div>
                 <div className="flex items-center justify-between rounded-lg bg-card border border-border p-3">
                   <span className="text-sm font-medium">Team Bravo</span>
-                  <span className="font-display font-bold text-lg">21</span>
+                  <span className="font-display font-semibold text-lg">21</span>
                 </div>
                 <div className="rounded-lg bg-gradient-court p-3 text-primary-foreground text-xs font-medium">
                   Predict the winner · +10 pts
@@ -209,7 +209,7 @@ export default function About() {
         <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground">
           The Vision
         </span>
-        <h2 className="mt-5 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
+        <h2 className="mt-5 font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">
           Modernize campus sports for the{" "}
           <span className="text-gradient-court">next generation.</span>
         </h2>
@@ -224,7 +224,7 @@ export default function About() {
         <div className="container py-16 sm:py-20">
           <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-court p-8 sm:p-14 text-center text-primary-foreground shadow-court">
             <div className="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.4),transparent_50%)] pointer-events-none" />
-            <h2 className="relative font-display text-3xl sm:text-5xl font-bold tracking-tight">
+            <h2 className="relative font-display text-3xl sm:text-5xl font-semibold tracking-tight">
               Follow the Game. Join the Competition.
             </h2>
             <p className="relative mt-4 text-primary-foreground/80 max-w-xl mx-auto">

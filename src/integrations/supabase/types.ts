@@ -1043,6 +1043,7 @@ export type Database = {
       plan_team_limit: { Args: { _plan: string }; Returns: number }
       predictions_revealed: { Args: { _match_id: string }; Returns: boolean }
       profile_is_public: { Args: { _user_id: string }; Returns: boolean }
+      profile_owner_is_active: { Args: { _user_id: string }; Returns: boolean }
       reopen_match: {
         Args: { _clears?: Json; _match_id: string }
         Returns: undefined

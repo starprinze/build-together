@@ -2,6 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, json, secretKey, serviceClient } from "../_shared/paystack.ts";
 import { PAID_PLANS, PLAN_RANK } from "../_shared/plans.ts";
+import { safePaystackCallback } from "../_shared/return-url.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -29,7 +30,7 @@ Deno.serve(async (req) => {
 
     const reference = `spl_${crypto.randomUUID().replace(/-/g, "")}`;
     const site = Deno.env.get("SITE_URL") ?? "";
-    const callback = typeof returnUrl === "string" && site && returnUrl.startsWith(site) ? returnUrl : site ? `${site}/organizer/events` : undefined;
+    const callback = safePaystackCallback(site, returnUrl);
 
     const res = await fetch("https://api.paystack.co/transaction/initialize", {
       method: "POST",

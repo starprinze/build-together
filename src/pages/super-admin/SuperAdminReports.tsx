@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Download, FileText } from "lucide-react";
+import { escapeCsvCell } from "../../../supabase/functions/_shared/csv";
 
 interface EventRow {
   id: string;
@@ -33,7 +34,7 @@ export default function SuperAdminReports() {
     const header = ["Name", "Sport", "Status", "Start date"];
     const rows = events.map((e) => [e.name, e.sport, e.status, e.start_date]);
     const csv = [header, ...rows]
-      .map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(","))
+      .map((r) => r.map(escapeCsvCell).join(","))
       .join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     const a = document.createElement("a");

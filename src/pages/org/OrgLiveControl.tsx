@@ -28,7 +28,7 @@ import {
   statusMeta,
   type MatchStatus,
 } from "@/lib/matchLifecycle";
-import { finishMatch as finalizeMatch } from "@/lib/bracket";
+import { finishMatch as finalizeMatch, reopenMatch as reopenFinishedMatch } from "@/lib/bracket";
 import { PageHeader } from "@/components/sport/PageHeader";
 
 interface TeamRef {
@@ -146,6 +146,9 @@ export default function OrgLiveControl() {
     if (error) toast.error(error.message);
     else {
       toast.success("Score updated");
+      setActive((current) => current?.id === active.id
+        ? { ...current, score_a: a, score_b: b }
+        : current);
       load();
     }
     setSaving(false);
@@ -159,6 +162,20 @@ export default function OrgLiveControl() {
       toast.error(error instanceof Error ? error.message : "Could not finish match");
     }
     load();
+  };
+
+  const reopenMatch = async (m: LiveMatch) => {
+    setSaving(true);
+    try {
+      await reopenFinishedMatch(m.id);
+      setActive({ ...m, status: "live" });
+      toast.success("Match reopened for correction");
+      load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not reopen match");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const live = matches.filter((m) => statusMeta(m.status).tone === "live");
@@ -264,6 +281,7 @@ export default function OrgLiveControl() {
                   value={scoreA}
                   onChange={(e) => setScoreA(e.target.value)}
                   className="text-center text-xl font-bold h-12"
+                  disabled={active?.status === "completed"}
                 />
               </div>
               <div className="text-muted-foreground font-bold pb-3">—</div>
@@ -275,14 +293,18 @@ export default function OrgLiveControl() {
                   value={scoreB}
                   onChange={(e) => setScoreB(e.target.value)}
                   className="text-center text-xl font-bold h-12"
+                  disabled={active?.status === "completed"}
                 />
               </div>
             </div>
-            <Button onClick={saveScore} disabled={saving} className="w-full shadow-court">
+            <Button onClick={saveScore} disabled={saving || active?.status === "completed"} className="w-full shadow-court">
               {saving ? "Saving…" : "Update score"}
             </Button>
+            {active?.status === "completed" && (
+              <p className="text-xs text-muted-foreground">Reopen the match before correcting its score.</p>
+            )}
             <div className="flex flex-wrap gap-2">
-              {active?.status !== "live" && (
+              {active?.status !== "live" && active?.status !== "completed" && (
                 <Button size="sm" variant="outline" onClick={() => active && setStatus(active, "live")}>
                   <Play className="h-3.5 w-3.5 mr-1" /> Set live
                 </Button>
@@ -293,7 +315,7 @@ export default function OrgLiveControl() {
                 </Button>
               )}
               {active?.status === "completed" && (
-                <Button size="sm" variant="outline" onClick={() => active && setStatus(active, "live")}>
+                <Button size="sm" variant="outline" disabled={saving} onClick={() => active && reopenMatch(active)}>
                   <RotateCcw className="h-3.5 w-3.5 mr-1" /> Reopen
                 </Button>
               )}
@@ -308,7 +330,7 @@ export default function OrgLiveControl() {
                       size="sm"
                       variant={active.status === s ? "default" : "outline"}
                       className="h-7 text-xs"
-                      disabled={saving}
+                      disabled={saving || active.status === "completed"}
                       onClick={() => active && setStatus(active, s)}
                     >
                       {statusMeta(s).label}
@@ -327,7 +349,7 @@ export default function OrgLiveControl() {
                       size="sm"
                       variant="outline"
                       className="h-7 text-xs"
-                      disabled={saving}
+                      disabled={saving || active.status === "completed"}
                       onClick={() => active && setStatus(active, s)}
                     >
                       {statusMeta(s).label}

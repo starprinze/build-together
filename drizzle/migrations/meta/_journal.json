@@ -50,6 +50,27 @@
       "when": 1797123309566,
       "tag": "0006_atomic_match_completion",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798798983243,
+      "tag": "0007_selected_security_findings_2027_01",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798799021804,
+      "tag": "0008_scope_storage_object_listing",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798799083361,
+      "tag": "0009_preserve_trusted_created_at",
+      "breakpoints": true
     }
   ]
 }

@@ -15,6 +15,7 @@ import { listSportProfiles, isSportAvailable } from "@/lib/sports";
 import { toast } from "sonner";
 import PlanDialog from "@/components/PlanDialog";
 import { PLANS, asPlan } from "@/lib/plans";
+import { getEventPhotoStoragePaths } from "@/lib/eventPhotoStorage";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
 } from "@/components/ui/dialog";
@@ -162,11 +163,37 @@ export default function AdminEvents() {
   };
 
   const handleDelete = async (id: string) => {
-    const { error } = await supabase.from("events").delete().eq("id", id);
-    if (error) toast.error(error.message);
-    else {
+    try {
+      const photos: { url: string | null; thumbnail_url: string | null }[] = [];
+      let offset = 0;
+      const pageSize = 500;
+      while (true) {
+        const { data, error: photoError } = await supabase
+          .from("event_photos")
+          .select("url,thumbnail_url")
+          .eq("event_id", id)
+          .order("id")
+          .range(offset, offset + pageSize - 1);
+        if (photoError) throw photoError;
+        photos.push(...(data ?? []));
+        if ((data?.length ?? 0) < pageSize) break;
+        offset += data!.length;
+      }
+
+      const paths = getEventPhotoStoragePaths(id, photos);
+      for (let start = 0; start < paths.length; start += 100) {
+        const { error: storageError } = await supabase.storage
+          .from("event-photos")
+          .remove(paths.slice(start, start + 100));
+        if (storageError) throw storageError;
+      }
+
+      const { error } = await supabase.from("events").delete().eq("id", id);
+      if (error) throw error;
       toast.success("Event permanently deleted");
       load();
+    } catch (err) {
+      toast.error((err as Error).message ?? "Could not delete the event and its gallery files");
     }
   };
 

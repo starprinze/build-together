@@ -6,6 +6,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { jsPDF } from "https://esm.sh/jspdf@2.5.2";
 import autoTable from "https://esm.sh/jspdf-autotable@3.8.4";
 import * as XLSX from "https://esm.sh/xlsx@0.18.5";
+import { escapeCsvCell } from "../_shared/csv.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -289,10 +290,6 @@ Deno.serve(async (req) => {
     }
 
     if (format === "csv") {
-      const esc = (v: unknown) => {
-        const s = v == null ? "" : String(v);
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-      };
       const lines: string[] = [];
       lines.push(`# ${event.name} (${event.sport}) — ${event.format}`);
       lines.push("");
@@ -308,12 +305,12 @@ Deno.serve(async (req) => {
           m.score_b ?? "",
           m.winner?.name ?? "",
           m.status,
-        ].map(esc).join(","));
+        ].map(escapeCsvCell).join(","));
       }
       lines.push("");
       lines.push("Pos,Team,Played,Wins,Losses,PF,PA,Diff,Pts");
       standings.forEach((s, i) =>
-        lines.push([i + 1, s.name, s.played, s.wins, s.losses, s.pf, s.pa, s.diff, s.points].map(esc).join(",")),
+        lines.push([i + 1, s.name, s.played, s.wins, s.losses, s.pf, s.pa, s.diff, s.points].map(escapeCsvCell).join(",")),
       );
       const csv = lines.join("\n");
       return new Response(

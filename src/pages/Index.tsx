@@ -132,17 +132,6 @@ export default function Index() {
         </div>
       </section>
 
-      <section className="page-shell" aria-labelledby="see-title">
-        <p className="eyebrow">See it in action</p>
-        <h2 id="see-title" className="section-title mt-2">Bracket that updates itself</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">This is the public tournament page fans see. Winners move into the next round and live matches show their score.</p>
-        <div className="mt-6 grid gap-5 md:grid-cols-[1.6fr_0.6fr] md:items-start">
-          <figure><img src="/screens/bracket-desktop.webp" width={1280} height={860} loading="lazy" alt="Sportlified tournament page showing a knockout bracket with finished and live matches" className="w-full rounded-xl border border-border shadow-elevated" /></figure>
-          <figure className="mx-auto w-full max-w-[16rem] md:max-w-none"><img src="/screens/bracket-mobile.webp" width={390} height={760} loading="lazy" alt="The same tournament page on a phone in dark mode" className="w-full rounded-xl border border-border shadow-elevated" /></figure>
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">Screenshots use a sample tournament with made-up house teams, not a real competition.</p>
-      </section>
-
       <section id="features" className="border-y border-border bg-card/45" aria-labelledby="features-title">
         <div className="page-shell">
           <p className="eyebrow">What you can do today</p>

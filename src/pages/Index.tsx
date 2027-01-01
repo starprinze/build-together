@@ -85,7 +85,7 @@ export default function Index() {
         <div className="container relative grid min-h-[34rem] items-center gap-10 py-12 lg:grid-cols-[1.08fr_0.92fr] lg:py-16">
           <div className="max-w-2xl">
             <div className="mb-5 flex items-center gap-3"><span className="h-px w-8 bg-primary" /><p className="eyebrow">For organisers, teams, athletes and fans</p></div>
-            <h1 className="font-display text-[3.4rem] font-medium uppercase leading-[0.88] tracking-[-0.03em] sm:text-[5.2rem] lg:text-[6rem]">Run your tournament.<br /><span className="text-primary">Follow every match.</span></h1>
+            <h1 className="font-display text-[2.6rem] font-semibold uppercase leading-[1] tracking-[-0.01em] sm:text-[3.8rem] lg:text-[4.4rem]">Run your tournament.<br /><span className="text-primary">Follow every match.</span></h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">Sportlified helps organisers run sports competitions without spreadsheets and group chats. Set up teams, generate fixtures and brackets, score matches live and share results and standings with everyone.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg"><Link to="/admin/login?mode=signup">Run a tournament <ArrowRight /></Link></Button>
@@ -134,7 +134,7 @@ export default function Index() {
 
       <section className="page-shell" aria-labelledby="see-title">
         <p className="eyebrow">See it in action</p>
-        <h2 id="see-title" className="section-title mt-2">Brackets that update as matches finish</h2>
+        <h2 id="see-title" className="section-title mt-2">Bracket that updates itself</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">This is the public tournament page fans see. Winners move into the next round and live matches show their score.</p>
         <div className="mt-6 grid gap-5 md:grid-cols-[1.6fr_0.6fr] md:items-start">
           <figure><img src="/screens/bracket-desktop.webp" width={1280} height={860} loading="lazy" alt="Sportlified tournament page showing a knockout bracket with finished and live matches" className="w-full rounded-xl border border-border shadow-elevated" /></figure>

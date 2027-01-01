@@ -14,7 +14,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Manrope', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        display: ['Barlow Condensed', 'Arial Narrow', 'sans-serif'],
+        display: ['Saira', 'Arial', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

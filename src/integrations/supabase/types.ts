@@ -70,6 +70,57 @@ export type Database = {
         }
         Relationships: []
       }
+      event_payments: {
+        Row: {
+          amount_kobo: number
+          created_at: string
+          currency: string
+          event_id: string
+          id: string
+          paid_at: string | null
+          plan: string
+          provider_transaction_id: string | null
+          reference: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kobo: number
+          created_at?: string
+          currency?: string
+          event_id: string
+          id?: string
+          paid_at?: string | null
+          plan: string
+          provider_transaction_id?: string | null
+          reference: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount_kobo?: number
+          created_at?: string
+          currency?: string
+          event_id?: string
+          id?: string
+          paid_at?: string | null
+          plan?: string
+          provider_transaction_id?: string | null
+          reference?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_payments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_photos: {
         Row: {
           caption: string | null
@@ -945,34 +996,35 @@ export type Database = {
       }
     }
     Functions: {
+      _apply_match_placements: {
+        Args: { _allowed_teams: string[]; _event_id: string; _placements: Json }
+        Returns: undefined
+      }
+      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       apply_match_placements: {
         Args: { _event_id: string; _placements: Json }
         Returns: undefined
       }
-      complete_match: {
-        Args: {
-          _match_id: string
-          _score_a: number
-          _score_b: number
-          _result: string
-          _winner_id: string | null
-          _placements?: Json
-        }
-        Returns: undefined
-      }
-      reopen_match: {
-        Args: { _match_id: string; _clears?: Json }
-        Returns: undefined
-      }
-      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_manage_event: { Args: { _event_id: string }; Returns: boolean }
       can_manage_org: { Args: { _org_id: string }; Returns: boolean }
+      can_manage_team_logo_path: { Args: { _name: string }; Returns: boolean }
       can_predict: { Args: { _match_id: string }; Returns: boolean }
       can_staff_event: {
         Args: { _event_id: string; _roles?: string[] }
         Returns: boolean
       }
       can_view_member_profile: { Args: { _user_id: string }; Returns: boolean }
+      complete_match: {
+        Args: {
+          _match_id: string
+          _placements?: Json
+          _result: string
+          _score_a: number
+          _score_b: number
+          _winner_id: string
+        }
+        Returns: undefined
+      }
       event_is_public: { Args: { _event_id: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -988,8 +1040,13 @@ export type Database = {
         Returns: boolean
       }
       owns_organization: { Args: { _org_id: string }; Returns: boolean }
+      plan_team_limit: { Args: { _plan: string }; Returns: number }
       predictions_revealed: { Args: { _match_id: string }; Returns: boolean }
       profile_is_public: { Args: { _user_id: string }; Returns: boolean }
+      reopen_match: {
+        Args: { _clears?: Json; _match_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"

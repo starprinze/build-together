@@ -26,7 +26,7 @@ const navItems: DashboardNavItem[] = [
 export default function SuperAdminLayout() {
   return (
     <DashboardShell
-      brand="Sportified"
+      brand="Sportlified"
       tagline="Platform control"
       brandIcon={Crown}
       roleLabel="Super Admin"

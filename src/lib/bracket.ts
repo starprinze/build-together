@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { getSportProfile } from "@/lib/sports";
 
 export type FixtureFormat =
@@ -334,32 +335,177 @@ export function isKnockoutBracket(bracket: string | null | undefined, format?: s
   return !format || format === "single_elim" || format === "double_elim" || format === "group_knockout";
 }
 
-async function placeTeam(
-  eventId: string,
-  bracket: string,
-  round: number,
-  matchNumber: number,
-  slot: "team_a_id" | "team_b_id",
-  teamId: string,
-) {
-  const { data: target } = await supabase
+/** One change to a fixture slot. `team_id: null` clears the slot. */
+export interface Placement {
+  match_id: string;
+  slot: "team_a_id" | "team_b_id";
+  team_id: string | null;
+}
+
+interface SlotTarget {
+  bracket: string;
+  round: number;
+  matchNumber: number;
+  slot: "team_a_id" | "team_b_id";
+}
+
+async function loadTarget(eventId: string, t: SlotTarget) {
+  const { data, error } = await supabase
     .from("matches")
     .select("id,locked,team_a_id,team_b_id")
     .eq("event_id", eventId)
-    .eq("bracket", bracket)
-    .eq("round", round)
-    .eq("match_number", matchNumber)
+    .eq("bracket", t.bracket)
+    .eq("round", t.round)
+    .eq("match_number", t.matchNumber)
     .maybeSingle();
-  if (!target || target.locked) return; // never overwrite locked/manual fixtures
-  if (target[slot] && target[slot] !== teamId) return;
-  const update = slot === "team_a_id" ? { team_a_id: teamId } : { team_b_id: teamId };
-  await supabase.from("matches").update(update).eq("id", target.id);
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Placement that puts `teamId` into the target slot, or null when nothing needs to change. */
+async function planPlace(eventId: string, t: SlotTarget, teamId: string): Promise<Placement | null> {
+  const target = await loadTarget(eventId, t);
+  if (!target || target.locked) return null; // never overwrite locked/manual fixtures
+  const current = target[t.slot];
+  if (current === teamId) return null;
+  if (current) {
+    throw new Error(
+      `The next fixture (round ${t.round}, match ${t.matchNumber}) already has a different team. Reopen or edit it first.`,
+    );
+  }
+  return { match_id: target.id, slot: t.slot, team_id: teamId };
+}
+
+/** Placement that removes `teamId` from the target slot, or null when it is not there. */
+async function planClear(eventId: string, t: SlotTarget, teamId: string): Promise<Placement | null> {
+  const target = await loadTarget(eventId, t);
+  if (!target || target.locked || target[t.slot] !== teamId) return null;
+  return { match_id: target.id, slot: t.slot, team_id: null };
+}
+
+/** Where the winner of a fixture goes next, or null when the bracket ends here. */
+async function routeWinner(
+  eventId: string,
+  round: number,
+  matchNumber: number,
+  bracket: string,
+): Promise<SlotTarget | null> {
+  if (bracket === "grand_final") return null; // champion decided
+
+  if (bracket === "losers") {
+    const counts = await losersRoundSizes(eventId);
+    const here = counts[round] ?? 0;
+    const next = counts[round + 1];
+    // Losers final winner meets the winners-bracket champion.
+    if (!next) return { bracket: "grand_final", round: 1, matchNumber: 1, slot: "team_b_id" };
+    if (next === here) return { bracket: "losers", round: round + 1, matchNumber, slot: "team_a_id" };
+    return {
+      bracket: "losers",
+      round: round + 1,
+      matchNumber: Math.ceil(matchNumber / 2),
+      slot: matchNumber % 2 === 1 ? "team_a_id" : "team_b_id",
+    };
+  }
+
+  const nextRound = round + 1;
+  const nextMatchNumber = Math.ceil(matchNumber / 2);
+  const slot = matchNumber % 2 === 1 ? "team_a_id" : "team_b_id";
+  const { data: nextMatch, error } = await supabase
+    .from("matches")
+    .select("id")
+    .eq("event_id", eventId)
+    .eq("round", nextRound)
+    .eq("match_number", nextMatchNumber)
+    .eq("bracket", bracket)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!nextMatch) {
+    // Winners-bracket final: champion of the winners side enters the grand final.
+    return bracket === "winners" ? { bracket: "grand_final", round: 1, matchNumber: 1, slot: "team_a_id" } : null;
+  }
+  return { bracket, round: nextRound, matchNumber: nextMatchNumber, slot };
+}
+
+/** Where the loser of a winners-bracket fixture drops to, or null. */
+async function routeLoser(eventId: string, wbRound: number, wbMatchNumber: number): Promise<SlotTarget | null> {
+  const counts = await losersRoundSizes(eventId);
+  if (Object.keys(counts).length === 0) return null;
+  if (wbRound === 1) {
+    // Two WB R1 losers meet in each LB R1 fixture.
+    return {
+      bracket: "losers",
+      round: 1,
+      matchNumber: Math.ceil(wbMatchNumber / 2),
+      slot: wbMatchNumber % 2 === 1 ? "team_a_id" : "team_b_id",
+    };
+  }
+  // WB round r (r>=2) losers enter LB round 2(r-1) opposite an LB survivor.
+  const lbRound = 2 * (wbRound - 1);
+  if (!counts[lbRound]) return null;
+  return { bracket: "losers", round: lbRound, matchNumber: wbMatchNumber, slot: "team_b_id" };
+}
+
+/** Changes needed to advance a finished fixture's teams (winner, and loser in double elimination). */
+async function planAdvancement(
+  eventId: string,
+  round: number,
+  matchNumber: number,
+  bracket: string,
+  winnerId: string,
+  loserId: string | null,
+): Promise<Placement[]> {
+  const out: Placement[] = [];
+  const wTarget = await routeWinner(eventId, round, matchNumber, bracket);
+  if (wTarget) {
+    const p = await planPlace(eventId, wTarget, winnerId);
+    if (p) out.push(p);
+  }
+  if (bracket === "winners" && loserId) {
+    const lTarget = await routeLoser(eventId, round, matchNumber);
+    if (lTarget) {
+      const p = await planPlace(eventId, lTarget, loserId);
+      if (p) out.push(p);
+    }
+  }
+  return out;
+}
+
+/** Changes needed to take a fixture's teams back out of the later fixtures they were advanced into. */
+async function planRetraction(
+  eventId: string,
+  round: number,
+  matchNumber: number,
+  bracket: string,
+  winnerId: string,
+  loserId: string | null,
+): Promise<Placement[]> {
+  const out: Placement[] = [];
+  const wTarget = await routeWinner(eventId, round, matchNumber, bracket);
+  if (wTarget) {
+    const p = await planClear(eventId, wTarget, winnerId);
+    if (p) out.push(p);
+  }
+  if (bracket === "winners" && loserId) {
+    const lTarget = await routeLoser(eventId, round, matchNumber);
+    if (lTarget) {
+      const p = await planClear(eventId, lTarget, loserId);
+      if (p) out.push(p);
+    }
+  }
+  return out;
+}
+
+/** Organiser action: place teams into fixtures in one transaction (used for knockout byes). */
+async function applyPlacements(eventId: string, placements: Placement[]) {
+  if (placements.length === 0) return;
+  const { error } = await supabase.rpc("apply_match_placements", { _event_id: eventId, _placements: placements as unknown as Json });
+  if (error) throw new Error(error.message);
 }
 
 /**
  * Advance a winner into the next fixture of its bracket.
  * Handles single elimination ("main"/"knockout") plus double-elimination
- * winners/losers/grand-final routing.
+ * winners/losers/grand-final routing. Throws if the database refuses.
  */
 export async function advanceWinner(
   eventId: string,
@@ -368,55 +514,7 @@ export async function advanceWinner(
   winnerId: string,
   bracket = "main",
 ) {
-  if (bracket === "grand_final") return; // champion decided
-
-  if (bracket === "losers") {
-    const counts = await losersRoundSizes(eventId);
-    const here = counts[round] ?? 0;
-    const next = counts[round + 1];
-    if (!next) {
-      // Losers final winner meets the winners-bracket champion.
-      await placeTeam(eventId, "grand_final", 1, 1, "team_b_id", winnerId);
-      return;
-    }
-    if (next === here) {
-      await placeTeam(eventId, "losers", round + 1, matchNumber, "team_a_id", winnerId);
-    } else {
-      await placeTeam(
-        eventId,
-        "losers",
-        round + 1,
-        Math.ceil(matchNumber / 2),
-        matchNumber % 2 === 1 ? "team_a_id" : "team_b_id",
-        winnerId,
-      );
-    }
-    return;
-  }
-
-  const nextRound = round + 1;
-  const nextMatchNumber = Math.ceil(matchNumber / 2);
-  const slot = matchNumber % 2 === 1 ? "team_a_id" : "team_b_id";
-
-  const { data: nextMatch } = await supabase
-    .from("matches")
-    .select("id,locked")
-    .eq("event_id", eventId)
-    .eq("round", nextRound)
-    .eq("match_number", nextMatchNumber)
-    .eq("bracket", bracket)
-    .maybeSingle();
-
-  if (!nextMatch) {
-    // Winners-bracket final: champion of the winners side enters the grand final.
-    if (bracket === "winners") {
-      await placeTeam(eventId, "grand_final", 1, 1, "team_a_id", winnerId);
-    }
-    return;
-  }
-  if (nextMatch.locked) return;
-  const update = slot === "team_a_id" ? { team_a_id: winnerId } : { team_b_id: winnerId };
-  await supabase.from("matches").update(update).eq("id", nextMatch.id);
+  await applyPlacements(eventId, await planAdvancement(eventId, round, matchNumber, bracket, winnerId, null));
 }
 
 async function losersRoundSizes(eventId: string): Promise<Record<number, number>> {
@@ -437,25 +535,10 @@ export async function dropLoser(
   wbMatchNumber: number,
   loserId: string,
 ) {
-  const counts = await losersRoundSizes(eventId);
-  if (Object.keys(counts).length === 0) return;
-
-  if (wbRound === 1) {
-    // Two WB R1 losers meet in each LB R1 fixture.
-    await placeTeam(
-      eventId,
-      "losers",
-      1,
-      Math.ceil(wbMatchNumber / 2),
-      wbMatchNumber % 2 === 1 ? "team_a_id" : "team_b_id",
-      loserId,
-    );
-    return;
-  }
-  // WB round r (r>=2) losers enter LB round 2(r-1) opposite an LB survivor.
-  const lbRound = 2 * (wbRound - 1);
-  if (!counts[lbRound]) return;
-  await placeTeam(eventId, "losers", lbRound, wbMatchNumber, "team_b_id", loserId);
+  const target = await routeLoser(eventId, wbRound, wbMatchNumber);
+  if (!target) return;
+  const p = await planPlace(eventId, target, loserId);
+  if (p) await applyPlacements(eventId, [p]);
 }
 
 /**
@@ -492,13 +575,29 @@ export async function startMatch(matchId: string) {
   if (error) throw error;
 }
 
-/** Reopen a match for editing (live -> pending or completed -> live). */
+/**
+ * Reopen a finished match (completed -> live). Teams it advanced into later fixtures are
+ * taken back out in the same transaction. Refuses if the next fixture has already started.
+ */
 export async function reopenMatch(matchId: string) {
-  const { error } = await supabase
+  const { data: match, error } = await supabase
     .from("matches")
-    .update({ status: "live", winner_id: null, result: null })
-    .eq("id", matchId);
-  if (error) throw error;
+    .select("id,event_id,round,match_number,bracket,status,team_a_id,team_b_id,winner_id,events:event_id(format)")
+    .eq("id", matchId)
+    .single();
+  if (error || !match) throw new Error(error?.message ?? "Match not found");
+
+  let clears: Placement[] = [];
+  const ev = (match as unknown as { events?: { format?: string } }).events;
+  if (match.status === "completed" && match.winner_id && isKnockoutBracket(match.bracket, ev?.format)) {
+    const loserId = match.winner_id === match.team_a_id ? match.team_b_id : match.team_a_id;
+    clears = await planRetraction(match.event_id, match.round, match.match_number, match.bracket ?? "main", match.winner_id, loserId);
+  }
+  const { error: rpcErr } = await supabase.rpc("reopen_match", {
+    _match_id: matchId,
+    _clears: clears.map(({ match_id, slot }) => ({ match_id, slot })),
+  });
+  if (rpcErr) throw new Error(rpcErr.message);
 }
 
 export type MatchResult = "team_a" | "team_b" | "draw";
@@ -558,26 +657,22 @@ export async function finishMatch(
     result === "team_a" ? match.team_a_id : result === "team_b" ? match.team_b_id : null;
   if (result !== "draw" && !winnerId) throw new Error("Cannot determine winner");
 
-  const { error: upErr } = await supabase
-    .from("matches")
-    .update({
-      score_a: a,
-      score_b: b,
-      winner_id: winnerId,
-      result,
-      status: "completed",
-    })
-    .eq("id", matchId);
-  if (upErr) throw upErr;
-
+  // Result and bracket advancement are written together by the database, so a failure
+  // can never leave a finished match with an empty next round.
+  let placements: Placement[] = [];
   if (knockout && winnerId) {
-    const bracket = match.bracket ?? "main";
-    await advanceWinner(match.event_id, match.round, match.match_number, winnerId, bracket);
-    if (bracket === "winners") {
-      const loserId = winnerId === match.team_a_id ? match.team_b_id : match.team_a_id;
-      if (loserId) await dropLoser(match.event_id, match.round, match.match_number, loserId);
-    }
+    const loserId = winnerId === match.team_a_id ? match.team_b_id : match.team_a_id;
+    placements = await planAdvancement(match.event_id, match.round, match.match_number, match.bracket ?? "main", winnerId, loserId);
   }
+  const { error: rpcErr } = await supabase.rpc("complete_match", {
+    _match_id: matchId,
+    _score_a: a,
+    _score_b: b,
+    _result: result,
+    _winner_id: winnerId,
+    _placements: placements as unknown as Json,
+  });
+  if (rpcErr) throw new Error(rpcErr.message);
 }
 
 /** Cancel a scheduled or live match. */

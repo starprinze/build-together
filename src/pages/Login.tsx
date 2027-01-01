@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Trophy } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { destinationForAccess, safeRedirect } from "@/lib/postLogin";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
-  const explicitRedirect = searchParams.get("redirect");
+  const explicitRedirect = safeRedirect(searchParams.get("redirect"));
   const redirectTo = explicitRedirect || "/profile";
   const adminMode = searchParams.get("admin") === "1" || location.pathname === "/admin/login";
 
@@ -27,17 +28,17 @@ export default function Login() {
     if (explicitRedirect) return explicitRedirect;
     const { data: { user: u } } = await supabase.auth.getUser();
     if (!u) return "/";
-    const { data: adminRow } = await supabase
-      .from("user_roles").select("role").eq("user_id", u.id).eq("role", "admin").maybeSingle();
-    if (adminRow) return "/super-admin";
-    const { data: owned } = await supabase
-      .from("organizations").select("id").eq("owner_id", u.id).limit(1).maybeSingle();
-    if (owned) return "/organizer";
-    const { data: membership } = await supabase
-      .from("organization_members").select("organization_id").eq("user_id", u.id)
-      .in("role", ["organizer", "staff"]).limit(1).maybeSingle();
-    if (membership) return "/organizer";
-    return "/";
+    const [{ data: adminRow }, { data: owned }, { data: memberships }] = await Promise.all([
+      supabase.from("user_roles").select("role").eq("user_id", u.id).eq("role", "admin").maybeSingle(),
+      supabase.from("organizations").select("id").eq("owner_id", u.id).limit(1).maybeSingle(),
+      supabase.from("organization_members").select("role").eq("user_id", u.id),
+    ]);
+    return destinationForAccess({
+      isSuperAdmin: !!adminRow,
+      ownsOrganisation: !!owned,
+      memberships: (memberships ?? []) as { role: string }[],
+      organiserEntry: adminMode,
+    });
   };
 
   useEffect(() => {
@@ -52,31 +53,7 @@ export default function Login() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast.success("Signed in");
-        if (adminMode) {
-          const {
-            data: { user: signedInUser },
-          } = await supabase.auth.getUser();
-
-          if (signedInUser) {
-            const { data: role } = await supabase
-              .from("user_roles")
-              .select("role")
-              .eq("user_id", signedInUser.id)
-              .eq("role", "admin")
-              .maybeSingle();
-
-            if (role) {
-              await refreshRole();
-              navigate("/super-admin", { replace: true });
-              return;
-            }
-          }
-
-          toast.error("This account does not have organizer access.");
-          navigate(redirectTo, { replace: true });
-          return;
-        }
-
+        await refreshRole();
         const dest = await resolvePostLoginDestination();
         navigate(dest, { replace: true });
       } else {
@@ -102,7 +79,7 @@ export default function Login() {
         <span className="grid place-items-center h-10 w-10 rounded-lg bg-gradient-court text-primary-foreground shadow-court">
           <Trophy className="h-5 w-5" />
         </span>
-        Sportified
+        Sportlified
       </Link>
 
       <p className="eyebrow mb-3 text-center">{adminMode ? "Organiser access" : "Fan account"}</p>
@@ -111,18 +88,18 @@ export default function Login() {
           {mode === "signin"
             ? adminMode
               ? "Organizer sign in"
-              : "Sign in to Sportified"
+              : "Sign in to Sportlified"
             : adminMode
               ? "Create organizer account"
-              : "Create your Sportified account"}
+              : "Create your Sportlified account"}
         </h1>
         <p className="text-sm text-muted-foreground mb-6">
           {mode === "signin"
             ? adminMode
-              ? "Sign in with an organizer-approved account to manage events, teams, and fixtures."
+              ? "Sign in to manage tournaments, teams and fixtures, or to score matches you have been assigned."
               : "Sign in to make predictions, track your history, and climb the leaderboard."
             : adminMode
-              ? "After signing up, create your organisation or ask an organiser to invite you."
+              ? "After confirming your email, sign in here to set up your organisation, or ask an organiser to invite you."
               : "Create an account to start predicting and compete for points."}
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">

@@ -1,4 +1,4 @@
-# Sportified launch checklist
+# Sportlified launch checklist
 
 ## Verified foundations
 - [x] Existing backend, accounts, tournaments and storage preserved
@@ -7,7 +7,7 @@
 - [x] Organisation-scoped staff roles and multi-organisation switcher
 - [x] Event-specific prediction cutoff, scoring and leaderboard rules
 - [x] Group-to-knockout seeding, Swiss pairing and double-elimination bracket sections
-- [x] Sportified visual system and redesigned primary public/dashboard routes
+- [x] Sportlified visual system and redesigned primary public/dashboard routes
 
 ## Current launch pass
 - [x] Re-run production build, TypeScript, ESLint, tests and security scan

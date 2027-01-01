@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 
 /**
@@ -7,10 +7,11 @@ import { useAuth } from "@/hooks/useAuth";
  */
 export default function SuperAdminGuard({ children }: { children: React.ReactNode }) {
   const { user, isSuperAdmin, loading } = useAuth();
+  const location = useLocation();
   if (loading) {
     return <div className="container py-20 text-center text-muted-foreground">Loading…</div>;
   }
-  if (!user) return <Navigate to="/admin/login" replace />;
+  if (!user) return <Navigate to={`/admin/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
   if (!isSuperAdmin) {
     return (
       <div className="container py-20 text-center">

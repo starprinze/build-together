@@ -38,7 +38,7 @@ export default function RolesPermissions() {
       <header className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Roles & Permissions</h1>
-          <p className="text-sm text-muted-foreground">The Sportified role hierarchy and what each role can do.</p>
+          <p className="text-sm text-muted-foreground">The Sportlified role hierarchy and what each role can do.</p>
         </div>
         <Button asChild variant="outline">
           <Link to="/super-admin/users">Assign roles <ArrowRight className="h-4 w-4 ml-1" /></Link>

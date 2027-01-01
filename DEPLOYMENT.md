@@ -1,8 +1,8 @@
-# Sportified — Netlify deployment
+# Sportlified — Netlify deployment
 
 ## Current architecture
 
-Sportified is a React 18 + Vite 5 single-page application. The existing Lovable Cloud backend provides authentication, the database, row-level security, storage, realtime and edge functions. Netlify hosts only the frontend build; it does not replace or duplicate the backend.
+Sportlified is a React 18 + Vite 5 single-page application. The existing Lovable Cloud backend provides authentication, the database, row-level security, storage, realtime and edge functions. Netlify hosts only the frontend build; it does not replace or duplicate the backend.
 
 The production frontend is currently served from the prebuilt files in `release/` (release 6ed3056), not built from `src`. No server-side application runs on Netlify.
 
@@ -83,3 +83,34 @@ The safest export is the complete repository after the final commit, including `
 ## Verified limitations
 
 Signed-in browser workflows require an existing user session. If no session is available, report those flows as unverified rather than creating test users or claiming success from automated rule tests alone.
+
+## Migrations added in the product-readiness phase
+
+Apply in this order, in the live backend SQL editor (or via your migration tool). Both are additive and idempotent-safe to review first; neither deletes data or relaxes an existing policy.
+
+1. `supabase/migrations/20261228100000_team_logo_storage_for_organisers.sql` – lets organisers upload / replace / delete logos for teams in tournaments they manage (path `team-logos/<team_id>/...`). Existing admin policies and public read are unchanged.
+2. `drizzle/migrations/0006_atomic_match_completion.sql` – adds `complete_match`, `reopen_match` and `apply_match_placements` and updates `guard_staff_match_update`. **The updated front end calls these functions, so apply this migration BEFORE deploying the new front end**, otherwise finishing a match will fail with "function not found".
+
+Existing order rule still applies: every `supabase/migrations/*.sql` first, then `drizzle/migrations/*.sql` in numeric order.
+
+## Environment variables (required in Netlify)
+
+`.env` is no longer committed. In Netlify → Site configuration → Environment variables set, for all deploy contexts:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_SUPABASE_PROJECT_ID`
+
+These are the public browser values (same as the previous `.env`). Never add a service-role key or database password. The build will fail to connect without them, so confirm they exist **before merging**.
+
+## Verifying locally
+
+```
+npm ci
+npx tsc -p tsconfig.app.json --noEmit
+npm run lint
+npx vitest run
+npm run build
+# database-level permission/RLS tests against a throwaway LOCAL Postgres (refuses non-local hosts):
+PGHOST=/path/to/socket PGPORT=5432 PGUSER=postgres scripts/test/run-db-tests.sh
+```

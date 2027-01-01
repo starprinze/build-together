@@ -39,7 +39,7 @@ export default function ForgotPassword() {
           <span className="grid place-items-center h-10 w-10 rounded-lg bg-gradient-court text-primary-foreground shadow-court">
             <Trophy className="h-5 w-5" />
           </span>
-          Sportified
+          Sportlified
         </Link>
 
         <Card className="p-8 shadow-elevated">

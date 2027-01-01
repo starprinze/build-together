@@ -167,6 +167,15 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    // Exports are a paid-plan feature (Pro and Premium).
+    const { data: planRow } = await admin.from("events").select("plan").eq("id", eventId).maybeSingle();
+    if ((planRow?.plan ?? "free") === "free") {
+      return new Response(JSON.stringify({ error: "Exports are available on the Pro and Premium plans. Upgrade this tournament to export." }), {
+        status: 402,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const [{ data: event }, { data: matches }, { data: teams }] = await Promise.all([
       admin.from("events").select("*").eq("id", eventId).maybeSingle(),
       admin

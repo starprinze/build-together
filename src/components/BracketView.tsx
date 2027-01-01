@@ -8,6 +8,7 @@ export interface EventInfo {
   name: string;
   sport: string;
   status: string;
+  format?: string | null;
   start_date?: string | null;
   end_date?: string | null;
 }

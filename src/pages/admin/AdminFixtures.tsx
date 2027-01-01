@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { canExport } from "@/lib/plans";
 import { Sparkles, RotateCcw, FileDown, FileText, Wand2, Clock, Plus, Lock, Unlock, ArrowLeftRight, Trash2, MapPin, Pencil } from "lucide-react";
 import {
   generateFixtures,
@@ -208,6 +209,11 @@ export default function AdminFixtures() {
     if (!eventId) return;
     setExporting(true);
     try {
+      const { data: planRow } = await supabase.from("events").select("plan").eq("id", eventId).maybeSingle();
+      if (!canExport((planRow as { plan?: string } | null)?.plan)) {
+        toast.error("Exports are available on the Pro and Premium plans. Upgrade this tournament from the Events page.");
+        return;
+      }
       const { data, error } = await supabase.functions.invoke("export-event", {
         body: { eventId, format: kind },
       });

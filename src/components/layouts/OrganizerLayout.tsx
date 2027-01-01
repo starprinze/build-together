@@ -28,7 +28,7 @@ export default function OrganizerLayout() {
       : "Organizer";
   return (
     <DashboardShell
-      brand="Sportified"
+      brand="Sportlified"
       tagline="Tournament manager"
       brandIcon={Trophy}
       roleLabel={roleLabel}

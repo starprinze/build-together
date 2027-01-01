@@ -13,6 +13,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { listSportProfiles, isSportAvailable } from "@/lib/sports";
 import { toast } from "sonner";
+import PlanDialog from "@/components/PlanDialog";
+import { PLANS, asPlan } from "@/lib/plans";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
 } from "@/components/ui/dialog";
@@ -39,6 +41,7 @@ interface Event {
   status: "upcoming" | "ongoing" | "completed" | "archived";
   format: FixtureFormat;
   is_published: boolean;
+  plan?: string;
 }
 
 const FORMAT_LABELS: Record<FixtureFormat, string> = {
@@ -93,11 +96,29 @@ export default function AdminEvents() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Event | null>(null);
   const [form, setForm] = useState(emptyEvent);
+  const [upgradeFor, setUpgradeFor] = useState<Event | null>(null);
+
+  // Back from Paystack: confirm the payment so the plan unlocks straight away.
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get("reference");
+    if (!ref) return;
+    (async () => {
+      const { data, error } = await supabase.functions.invoke("paystack-verify", { body: { reference: ref } });
+      const status = (data as { status?: string } | null)?.status;
+      if (error || !status) toast.error("We could not confirm the payment yet. It will unlock once Paystack confirms it.");
+      else if (status === "paid") toast.success("Payment confirmed. Your tournament plan is upgraded.");
+      else if (status === "failed") toast.error("The payment did not go through.");
+      else toast.message("Payment is still being confirmed. Refresh in a minute.");
+      window.history.replaceState({}, "", window.location.pathname);
+      load();
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on return from checkout
+  }, []);
 
   const load = async () => {
     let query = supabase
       .from("events")
-      .select("id,name,sport,start_date,end_date,status,format,is_published")
+      .select("id,name,sport,start_date,end_date,status,format,is_published,plan")
       .order("start_date", { ascending: false });
     // Organizers only see events that belong to their organization.
     if (!isSuperAdmin && managedOrgId) {
@@ -190,6 +211,15 @@ export default function AdminEvents() {
 
   return (
     <div>
+      {upgradeFor && (
+        <PlanDialog
+          open
+          onOpenChange={(o) => { if (!o) setUpgradeFor(null); }}
+          eventId={upgradeFor.id}
+          eventName={upgradeFor.name}
+          plan={upgradeFor.plan}
+        />
+      )}
       <div className="flex items-center justify-between mb-6">
         <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Events</h1>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -288,6 +318,7 @@ export default function AdminEvents() {
                     {ev.is_published ? "Published" : "Draft"}
                   </Badge>
                   <Badge variant="secondary" className="text-xs">{FORMAT_LABELS[ev.format ?? "single_elim"]}</Badge>
+                  <Badge variant="outline" className="text-xs">{PLANS[asPlan(ev.plan)].name} plan</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground truncate">
                   {ev.sport} · {new Date(ev.start_date).toLocaleDateString()} → {new Date(ev.end_date).toLocaleDateString()}
@@ -298,6 +329,9 @@ export default function AdminEvents() {
                   <Button variant={ev.is_published ? "ghost" : "default"} size="sm" onClick={() => togglePublish(ev)}>
                     {ev.is_published ? "Unpublish" : "Publish"}
                   </Button>
+                )}
+                {asPlan(ev.plan) !== "premium" && (
+                  <Button variant="outline" size="sm" onClick={() => setUpgradeFor(ev)}>Upgrade</Button>
                 )}
                 <Button asChild variant="ghost" size="sm"><Link to={`/events/${ev.id}`}>View</Link></Button>
                 <Button variant="ghost" size="icon" onClick={() => openEdit(ev)} title="Edit">

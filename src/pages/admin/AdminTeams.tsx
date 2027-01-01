@@ -24,11 +24,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import PlanDialog from "@/components/PlanDialog";
+import { PLANS, asPlan, teamLimit } from "@/lib/plans";
 import { Plus, Trash2, Users, Upload, Pencil, ExternalLink, ImageOff } from "lucide-react";
 
 interface Event {
   id: string;
   name: string;
+  plan?: string;
 }
 interface Team {
   id: string;
@@ -44,6 +47,7 @@ export default function AdminTeams() {
   const [events, setEvents] = useState<Event[]>([]);
   const [eventId, setEventId] = useState<string>("");
   const [teams, setTeams] = useState<Team[]>([]);
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [name, setName] = useState("");
   const [captain, setCaptain] = useState("");
   const [department, setDepartment] = useState("");
@@ -61,7 +65,7 @@ export default function AdminTeams() {
   useEffect(() => {
     let query = supabase
       .from("events")
-      .select("id,name")
+      .select("id,name,plan")
       .order("created_at", { ascending: false });
     if (!isSuperAdmin && managedOrgId) query = query.eq("organization_id", managedOrgId);
     query.then(({ data }) => {
@@ -89,10 +93,17 @@ export default function AdminTeams() {
   const addTeam = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!eventId) return;
+    if (teams.length >= limit) {
+      setShowUpgrade(true);
+      return;
+    }
     const { error } = await supabase
       .from("teams")
       .insert({ event_id: eventId, name, captain, department });
-    if (error) return toast.error(error.message);
+    if (error) {
+      if (error.message.includes("TEAM_LIMIT")) setShowUpgrade(true);
+      return toast.error(error.message.replace(/^TEAM_LIMIT:\s*/, ""));
+    }
     toast.success("Team added");
     setName("");
     setCaptain("");
@@ -173,6 +184,10 @@ export default function AdminTeams() {
     loadTeams();
   };
 
+  const selectedEvent = events.find((e) => e.id === eventId);
+  const limit = teamLimit(selectedEvent?.plan);
+  const atLimit = teams.length >= limit;
+
   const initials = (n: string) =>
     n
       .split(/\s+/)
@@ -201,6 +216,27 @@ export default function AdminTeams() {
         </Select>
       </div>
 
+      {eventId && selectedEvent && (
+        <PlanDialog
+          open={showUpgrade}
+          onOpenChange={setShowUpgrade}
+          eventId={selectedEvent.id}
+          eventName={selectedEvent.name}
+          plan={selectedEvent.plan}
+        />
+      )}
+      {eventId && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-muted-foreground">
+            {PLANS[asPlan(selectedEvent?.plan)].name} plan · {teams.length} of {limit} teams
+          </span>
+          {asPlan(selectedEvent?.plan) !== "premium" && (
+            <Button variant={atLimit ? "default" : "outline"} size="sm" onClick={() => setShowUpgrade(true)}>
+              Upgrade for more teams
+            </Button>
+          )}
+        </div>
+      )}
       {eventId && (
         <div className="grid lg:grid-cols-[1fr_2fr] gap-6">
           <Card className="p-5 h-fit">

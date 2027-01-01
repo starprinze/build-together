@@ -138,6 +138,7 @@ export type Database = {
           lifecycle: Database["public"]["Enums"]["tournament_lifecycle"]
           name: string
           organization_id: string | null
+          plan: string
           registration_capacity: number | null
           registration_closes_at: string | null
           registration_fee_minor: number | null
@@ -168,6 +169,7 @@ export type Database = {
           lifecycle: Database["public"]["Enums"]["tournament_lifecycle"]
           name: string
           organization_id?: string | null
+          plan?: string
           registration_capacity?: number | null
           registration_closes_at?: string | null
           registration_fee_minor?: number | null
@@ -197,6 +199,7 @@ export type Database = {
           lifecycle?: Database["public"]["Enums"]["tournament_lifecycle"]
           name?: string
           organization_id?: string | null
+          plan?: string
           registration_capacity?: number | null
           registration_closes_at?: string | null
           registration_fee_minor?: number | null

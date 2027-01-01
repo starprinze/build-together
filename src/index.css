@@ -110,7 +110,7 @@
     overflow-x: hidden;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-family: 'Saira', 'Arial', sans-serif;
     font-weight: 600;
     letter-spacing: -0.01em;
     line-height: 1.08;
@@ -127,7 +127,7 @@
 @layer components {
   .page-shell { @apply container py-7 sm:py-10 lg:py-12; }
   .eyebrow { @apply text-[11px] font-extrabold uppercase tracking-[0.2em] text-primary; }
-  .section-title { @apply font-display text-2xl font-bold uppercase tracking-wide sm:text-3xl; }
+  .section-title { @apply font-display text-2xl font-medium uppercase tracking-wide sm:text-3xl; }
   .surface-subtle { @apply border border-border bg-secondary/45; }
   .sport-grid {
     background-image: linear-gradient(hsl(var(--border) / 0.35) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border) / 0.35) 1px, transparent 1px);
@@ -151,7 +151,7 @@
   .hover\:text-primary:hover { color: hsl(var(--primary-text)); }
   .text-live { color: hsl(var(--cyan-text)); }
   .bg-live { background-color: hsl(var(--cyan)); }
-  .font-display { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; }
+  .font-display { font-family: 'Saira', 'Arial', sans-serif; }
   .font-sans { font-family: 'Manrope', system-ui, sans-serif; }
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }

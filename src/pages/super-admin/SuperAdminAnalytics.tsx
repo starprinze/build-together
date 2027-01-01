@@ -65,7 +65,7 @@ export default function SuperAdminAnalytics() {
   return (
     <div className="space-y-8 max-w-5xl">
       <header>
-        <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">Analytics</h1>
+        <h1 className="font-display text-4xl font-semibold uppercase leading-[0.95] tracking-tight sm:text-5xl">Analytics</h1>
         <p className="text-sm text-muted-foreground">Platform-wide engagement and tournament distribution.</p>
       </header>
 
@@ -77,7 +77,7 @@ export default function SuperAdminAnalytics() {
           { label: "Completed", value: statusTally.completed ?? 0 },
         ].map((s) => (
           <Card key={s.label} className="p-4 shadow-card">
-            <div className="text-2xl font-display font-bold">{s.value}</div>
+            <div className="text-2xl font-display font-semibold">{s.value}</div>
             <div className="text-xs text-muted-foreground">{s.label}</div>
           </Card>
         ))}

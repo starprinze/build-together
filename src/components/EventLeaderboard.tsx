@@ -67,13 +67,13 @@ export function EventLeaderboard({ eventId, matchIds, preview = false }: Props) 
           <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider">
             <Trophy className="h-3.5 w-3.5" /> Predictors
           </div>
-          <div className="mt-1 text-2xl font-display font-bold">{rows.length}</div>
+          <div className="mt-1 text-2xl font-display font-semibold">{rows.length}</div>
         </Card>
         <Card className="p-4">
           <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider">
             <Target className="h-3.5 w-3.5" /> Predictions
           </div>
-          <div className="mt-1 text-2xl font-display font-bold">{predictionCount}</div>
+          <div className="mt-1 text-2xl font-display font-semibold">{predictionCount}</div>
         </Card>
       </div>
 
@@ -131,7 +131,7 @@ export function EventLeaderboard({ eventId, matchIds, preview = false }: Props) 
                     <TableCell className="text-center font-mono tabular-nums hidden sm:table-cell text-muted-foreground">
                       {r.accuracy != null ? `${r.accuracy}%` : "—"}
                     </TableCell>
-                    <TableCell className="text-center font-display font-bold">{r.total_points}</TableCell>
+                    <TableCell className="text-center font-display font-semibold">{r.total_points}</TableCell>
                   </TableRow>
                 );
               })}

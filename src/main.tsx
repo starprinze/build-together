@@ -6,10 +6,9 @@ import "@fontsource/manrope/latin-500.css";
 import "@fontsource/manrope/latin-600.css";
 import "@fontsource/manrope/latin-700.css";
 import "@fontsource/manrope/latin-800.css";
-import "@fontsource/barlow-condensed/latin-500.css";
-import "@fontsource/barlow-condensed/latin-600.css";
-import "@fontsource/barlow-condensed/latin-700.css";
-import "@fontsource/barlow-condensed/latin-800.css";
+import "@fontsource/saira/latin-500.css";
+import "@fontsource/saira/latin-600.css";
+import "@fontsource/saira/latin-700.css";
 import "./index.css";
 
 // Service worker hygiene: never register inside iframes / preview hosts.

@@ -37,7 +37,7 @@ export const MatchCard = memo(function MatchCard({ match, className }: { match: 
         <div className="my-auto grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-6">
           <Team name={match.team_a?.name ?? "TBD"} winner={hasScore && (match.score_a ?? 0) > (match.score_b ?? 0)} />
           {hasScore ? (
-            <div className="flex items-center gap-2 font-display text-4xl font-bold leading-none tabular-nums sm:text-5xl">
+            <div className="flex items-center gap-2 font-display text-4xl font-semibold leading-none tabular-nums sm:text-5xl">
               <span>{match.score_a ?? 0}</span><span className="text-xl text-muted-foreground">:</span><span>{match.score_b ?? 0}</span>
             </div>
           ) : <span className="font-display text-lg font-semibold uppercase text-muted-foreground">VS</span>}
@@ -55,7 +55,7 @@ export const MatchCard = memo(function MatchCard({ match, className }: { match: 
 function Team({ name, align = "left", winner }: { name: string; align?: "left" | "right"; winner?: boolean }) {
   return (
     <div className={cn("flex min-w-0 items-center gap-2.5", align === "right" && "flex-row-reverse text-right")}>
-      <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-md bg-secondary font-display text-sm font-bold uppercase text-muted-foreground sm:grid">{name.slice(0, 2)}</span>
+      <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-md bg-secondary font-display text-sm font-semibold uppercase text-muted-foreground sm:grid">{name.slice(0, 2)}</span>
       <span className={cn("line-clamp-2 text-sm font-semibold leading-5", winner && "text-foreground", !winner && "text-muted-foreground")} title={name}>{name}</span>
     </div>
   );

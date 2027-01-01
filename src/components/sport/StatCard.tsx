@@ -18,7 +18,7 @@ export function StatCard({ label, value, icon: Icon, to, hint, className }: {
         <span className="grid h-9 w-9 place-items-center rounded-md bg-secondary text-primary"><Icon className="h-4 w-4" /></span>
         {to && <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
       </div>
-      <div className="mt-6 font-display text-4xl font-bold leading-none tracking-tight">{value ?? "—"}</div>
+      <div className="mt-6 font-display text-4xl font-semibold leading-none tracking-tight">{value ?? "—"}</div>
       <div className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{label}</div>
       {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
     </>

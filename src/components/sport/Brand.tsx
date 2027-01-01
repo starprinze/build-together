@@ -10,7 +10,7 @@ export function Brand({ compact = false, className }: { compact?: boolean; class
         <span className="absolute -bottom-2 -right-2 h-4 w-4 rotate-45 bg-foreground/15" aria-hidden />
       </span>
       {!compact && (
-        <span className="font-display text-[1.45rem] font-bold uppercase leading-none tracking-[0.035em]">
+        <span className="font-display text-[1.45rem] font-semibold uppercase leading-none tracking-[0.035em]">
           Sport<span className="text-primary">lified</span>
         </span>
       )}

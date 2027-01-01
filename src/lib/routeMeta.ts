@@ -1,7 +1,7 @@
 // Page title + description per route. Dynamic pages can call usePageMeta themselves.
 export const SITE = "Sportlified";
 export const DEFAULT_DESCRIPTION =
-  "Sportlified helps schools and campuses run sports tournaments: set up teams, generate fixtures and brackets, score matches live, and share standings with everyone.";
+  "Sportlified helps organisers run sports tournaments: set up teams, generate fixtures and brackets, score matches live, and share standings with everyone.";
 
 const ROUTES: Array<[RegExp, string, string?]> = [
   [/^\/$/, "Run school tournaments, follow every match"],

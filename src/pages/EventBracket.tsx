@@ -152,7 +152,7 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
         <div className="relative flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <div className="mb-3 flex flex-wrap items-center gap-2"><Badge>{event.sport}</Badge><Badge variant="outline">{event.status}</Badge>{live && <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary"><Radio className="h-3.5 w-3.5 animate-pulse" /> Live updates</span>}</div>
-            <h1 className="break-words font-display text-5xl font-bold uppercase leading-[0.9] tracking-tight sm:text-6xl">{event.name}</h1>
+            <h1 className="break-words font-display text-5xl font-semibold uppercase leading-[0.9] tracking-tight sm:text-6xl">{event.name}</h1>
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
               {formatDateRange(event.start_date, event.end_date) && <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" /> {formatDateRange(event.start_date, event.end_date)}</span>}
               <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {teamCount} team{teamCount === 1 ? "" : "s"}</span>
@@ -167,7 +167,7 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
           <Trophy className="h-7 w-7" />
           <div>
             <div className="text-xs uppercase tracking-wider opacity-80">Champion</div>
-            <div className="font-display font-bold text-lg">{champion.name}</div>
+            <div className="font-display font-semibold text-lg">{champion.name}</div>
           </div>
         </Card>
       )}
@@ -200,7 +200,7 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
                 <section className="min-w-0">
                   <div className="flex items-center gap-2 mb-4">
                     <span className="h-5 w-1 rounded-full bg-primary" />
-                    <h2 className="text-lg font-display font-bold">Group Stage</h2>
+                    <h2 className="text-lg font-display font-semibold">Group Stage</h2>
                   </div>
                   <GroupStagePanel eventId={event.id} matches={groupMatches} sport={event.sport} />
                 </section>
@@ -208,7 +208,7 @@ export default function EventBracket({ defaultTab = "bracket" }: { defaultTab?: 
               <section className="min-w-0">
                 <div className="flex items-center gap-2 mb-4">
                   <span className="h-5 w-1 rounded-full bg-primary" />
-                  <h2 className="text-lg font-display font-bold">{leagueStyle ? "Fixtures" : "Knockout Stage"}</h2>
+                  <h2 className="text-lg font-display font-semibold">{leagueStyle ? "Fixtures" : "Knockout Stage"}</h2>
                 </div>
                 {knockoutMatches.length === 0 ? (
                   <Card className="p-10 text-center rounded-xl">

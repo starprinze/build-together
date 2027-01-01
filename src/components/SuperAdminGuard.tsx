@@ -15,7 +15,7 @@ export default function SuperAdminGuard({ children }: { children: React.ReactNod
   if (!isSuperAdmin) {
     return (
       <div className="container py-20 text-center">
-        <h1 className="text-2xl font-display font-bold mb-2">Super admin only</h1>
+        <h1 className="text-2xl font-display font-semibold mb-2">Super admin only</h1>
         <p className="text-muted-foreground">This area is reserved for platform administrators.</p>
       </div>
     );

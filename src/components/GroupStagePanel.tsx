@@ -76,7 +76,7 @@ export function GroupStagePanel({
         return (
           <Card key={g.id} className="overflow-hidden rounded-xl shadow-card">
             <div className="px-4 py-3 bg-gradient-court text-primary-foreground">
-              <h3 className="font-display font-bold text-sm uppercase tracking-wider">
+              <h3 className="font-display font-semibold text-sm uppercase tracking-wider">
                 {g.name}
               </h3>
             </div>
@@ -156,7 +156,7 @@ export function GroupStagePanel({
                         >
                           {r.diff > 0 ? `+${r.diff}` : r.diff}
                         </td>
-                        <td className="text-center py-2.5 px-1.5 pr-4 font-display font-bold">
+                        <td className="text-center py-2.5 px-1.5 pr-4 font-display font-semibold">
                           {r.points}
                         </td>
                       </tr>

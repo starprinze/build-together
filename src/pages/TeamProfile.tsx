@@ -153,7 +153,7 @@ export default function TeamProfile() {
   if (!team) {
     return (
       <div className="container py-16 text-center">
-        <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl mb-2">Team not found</h1>
+        <h1 className="font-display text-4xl font-semibold uppercase leading-[0.95] tracking-tight sm:text-5xl mb-2">Team not found</h1>
         <Button asChild variant="outline" className="mt-4">
           <Link to="/">Back to events</Link>
         </Button>
@@ -185,12 +185,12 @@ export default function TeamProfile() {
         <div className="flex flex-col sm:flex-row gap-6 items-start">
           <Avatar className="h-24 w-24 sm:h-28 sm:w-28 ring-2 ring-border shadow-court">
             {team.logo_url && <AvatarImage src={team.logo_url} alt={`${team.name} logo`} />}
-            <AvatarFallback className="bg-gradient-court text-primary-foreground font-display font-bold text-2xl">
+            <AvatarFallback className="bg-gradient-court text-primary-foreground font-display font-semibold text-2xl">
               {initials(team.name)}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">{team.name}</h1>
+            <h1 className="font-display text-4xl font-semibold uppercase leading-[0.95] tracking-tight sm:text-5xl">{team.name}</h1>
             <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-muted-foreground">
               <span className="flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5" /> {team.department}
@@ -301,7 +301,7 @@ function StatCard({ label, value, accent }: { label: string; value: number; acce
       <div className="text-xs uppercase tracking-wider text-muted-foreground font-display font-semibold">
         {label}
       </div>
-      <div className={`text-3xl font-display font-bold mt-1 ${accent ? "text-primary" : ""}`}>
+      <div className={`text-3xl font-display font-semibold mt-1 ${accent ? "text-primary" : ""}`}>
         {value}
       </div>
     </Card>

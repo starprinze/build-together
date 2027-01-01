@@ -84,9 +84,9 @@ export default function Index() {
         <div className="sport-grid pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 opacity-50 lg:block" aria-hidden />
         <div className="container relative grid min-h-[34rem] items-center gap-10 py-12 lg:grid-cols-[1.08fr_0.92fr] lg:py-16">
           <div className="max-w-2xl">
-            <div className="mb-5 flex items-center gap-3"><span className="h-px w-8 bg-primary" /><p className="eyebrow">Tournament management for schools</p></div>
-            <h1 className="font-display text-[3.4rem] font-bold uppercase leading-[0.88] tracking-[-0.03em] sm:text-[5.2rem] lg:text-[6rem]">Run your tournament.<br /><span className="text-primary">Follow every match.</span></h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">Sportlified helps schools and campuses organise sports competitions without spreadsheets and group chats. Set up teams, generate fixtures and brackets, score matches live and share results and standings with everyone.</p>
+            <div className="mb-5 flex items-center gap-3"><span className="h-px w-8 bg-primary" /><p className="eyebrow">For organisers, teams, athletes and fans</p></div>
+            <h1 className="font-display text-[2.6rem] font-semibold uppercase leading-[1] tracking-[-0.01em] sm:text-[3.8rem] lg:text-[4.4rem]">Run your tournament.<br /><span className="text-primary">Follow every match.</span></h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">Sportlified helps organisers run sports competitions without spreadsheets and group chats. Set up teams, generate fixtures and brackets, score matches live and share results and standings with everyone.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg"><Link to="/admin/login?mode=signup">Run a tournament <ArrowRight /></Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/events">Follow a tournament</Link></Button>
@@ -105,11 +105,11 @@ export default function Index() {
             {featured ? (
               <div className="p-5 sm:p-7">
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">{featured.sport}</p>
-                <h2 className="mt-2 font-display text-4xl font-bold uppercase leading-none sm:text-5xl">{featured.name}</h2>
+                <h2 className="mt-2 font-display text-4xl font-semibold uppercase leading-none sm:text-5xl">{featured.name}</h2>
                 <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays className="h-4 w-4" />{new Date(featured.start_date).toLocaleDateString(undefined, { month: "short", day: "numeric" })} — {new Date(featured.end_date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</p>
                 <div className="mt-7 border-y border-border py-6">
                   <div className="mb-5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"><span>{liveMatches[0] ? "Happening now" : "Next on the schedule"}</span><Radio className={cn("h-4 w-4", liveMatches[0] && "animate-pulse text-live")} /></div>
-                  {sectionMatches[0] ? <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4"><HeroTeam name={sectionMatches[0].team_a?.name ?? "TBD"} /><div className="font-display text-4xl font-bold tabular-nums">{sectionMatches[0].status === "pending" ? "VS" : `${sectionMatches[0].score_a ?? 0} : ${sectionMatches[0].score_b ?? 0}`}</div><HeroTeam name={sectionMatches[0].team_b?.name ?? "TBD"} align="right" /></div> : <p className="py-3 text-sm text-muted-foreground">Fixtures will appear here as soon as they are published.</p>}
+                  {sectionMatches[0] ? <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4"><HeroTeam name={sectionMatches[0].team_a?.name ?? "TBD"} /><div className="font-display text-4xl font-semibold tabular-nums">{sectionMatches[0].status === "pending" ? "VS" : `${sectionMatches[0].score_a ?? 0} : ${sectionMatches[0].score_b ?? 0}`}</div><HeroTeam name={sectionMatches[0].team_b?.name ?? "TBD"} align="right" /></div> : <p className="py-3 text-sm text-muted-foreground">Fixtures will appear here as soon as they are published.</p>}
                 </div>
                 <Button asChild className="mt-6 w-full" size="lg"><Link to={`/events/${featured.id}`}>Open tournament centre <ArrowRight /></Link></Button>
               </div>
@@ -123,18 +123,18 @@ export default function Index() {
           <div>
             <p className="eyebrow">What is Sportlified</p>
             <h2 id="what-is" className="section-title mt-2">One place for the whole competition</h2>
-            <p className="mt-4 text-muted-foreground">Inter-house and inter-school competitions usually run on paper fixtures, spreadsheets and messages that get out of date. Sportlified keeps the draw, the schedule, the scores and the tables in one shared place that updates as matches finish.</p>
+            <p className="mt-4 text-muted-foreground">Tournaments usually run on paper fixtures, spreadsheets and messages that get out of date. Sportlified keeps the draw, the schedule, the scores and the tables in one shared place that updates as matches finish.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card className="p-5"><ClipboardList className="h-5 w-5 text-primary" /><h3 className="mt-3 font-display text-2xl font-bold uppercase">For organisers</h3><p className="mt-2 text-sm text-muted-foreground">Create a tournament, add teams, choose a format, generate the fixtures and run match day from your phone.</p><Button asChild variant="link" className="mt-2 h-auto p-0"><Link to="/admin/login?mode=signup">Set up your organisation <ArrowRight /></Link></Button></Card>
-            <Card className="p-5"><Users className="h-5 w-5 text-primary" /><h3 className="mt-3 font-display text-2xl font-bold uppercase">For fans</h3><p className="mt-2 text-sm text-muted-foreground">Follow brackets, fixtures and results without an account. Sign in to predict match winners and climb the leaderboard.</p><Button asChild variant="link" className="mt-2 h-auto p-0"><Link to="/events">Browse tournaments <ArrowRight /></Link></Button></Card>
+            <Card className="p-5"><ClipboardList className="h-5 w-5 text-primary" /><h3 className="mt-3 font-display text-2xl font-semibold uppercase">For organisers</h3><p className="mt-2 text-sm text-muted-foreground">Create a tournament, add teams, choose a format, generate the fixtures and run match day from your phone.</p><Button asChild variant="link" className="mt-2 h-auto p-0"><Link to="/admin/login?mode=signup">Set up your organisation <ArrowRight /></Link></Button></Card>
+            <Card className="p-5"><Users className="h-5 w-5 text-primary" /><h3 className="mt-3 font-display text-2xl font-semibold uppercase">For fans</h3><p className="mt-2 text-sm text-muted-foreground">Follow brackets, fixtures and results without an account. Sign in to predict match winners and climb the leaderboard.</p><Button asChild variant="link" className="mt-2 h-auto p-0"><Link to="/events">Browse tournaments <ArrowRight /></Link></Button></Card>
           </div>
         </div>
       </section>
 
       <section className="page-shell" aria-labelledby="see-title">
         <p className="eyebrow">See it in action</p>
-        <h2 id="see-title" className="section-title mt-2">Brackets that update as matches finish</h2>
+        <h2 id="see-title" className="section-title mt-2">Bracket that updates itself</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">This is the public tournament page fans see. Winners move into the next round and live matches show their score.</p>
         <div className="mt-6 grid gap-5 md:grid-cols-[1.6fr_0.6fr] md:items-start">
           <figure><img src="/screens/bracket-desktop.webp" width={1280} height={860} loading="lazy" alt="Sportlified tournament page showing a knockout bracket with finished and live matches" className="w-full rounded-xl border border-border shadow-elevated" /></figure>
@@ -149,7 +149,7 @@ export default function Index() {
           <h2 id="features-title" className="section-title mt-2">Built for match day</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, text }) => (
-              <Card key={title} className="p-5"><Icon className="h-5 w-5 text-primary" /><h3 className="mt-3 font-display text-xl font-bold uppercase tracking-wide">{title}</h3><p className="mt-1.5 text-sm text-muted-foreground">{text}</p></Card>
+              <Card key={title} className="p-5"><Icon className="h-5 w-5 text-primary" /><h3 className="mt-3 font-display text-xl font-semibold uppercase tracking-wide">{title}</h3><p className="mt-1.5 text-sm text-muted-foreground">{text}</p></Card>
             ))}
           </div>
         </div>
@@ -161,35 +161,35 @@ export default function Index() {
         <ol className="mt-6 grid gap-4 md:grid-cols-4">
           {STEPS.map((step, i) => (
             <li key={step.title} className="rounded-xl border border-border bg-card p-5">
-              <span className="grid h-8 w-8 place-items-center rounded-md bg-primary font-display text-lg font-bold text-primary-foreground" aria-hidden>{i + 1}</span>
-              <h3 className="mt-3 font-display text-xl font-bold uppercase tracking-wide">{step.title}</h3>
+              <span className="grid h-8 w-8 place-items-center rounded-md bg-primary font-display text-lg font-semibold text-primary-foreground" aria-hidden>{i + 1}</span>
+              <h3 className="mt-3 font-display text-xl font-semibold uppercase tracking-wide">{step.title}</h3>
               <p className="mt-1.5 text-sm text-muted-foreground">{step.text}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="page-shell">
+      {(loading || sectionMatches.length > 0) && <section className="page-shell">
         <SectionHeading eyebrow={liveMatches.length ? "In play" : "On the schedule"} title={liveMatches.length ? "Live match centre" : "Upcoming fixtures"} description={liveMatches.length ? "Real-time scores from the tournaments happening now." : "The next contests, ready for your predictions."} link="/matches" />
         {loading ? <LoadingCards count={3} /> : sectionMatches.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{sectionMatches.slice(0, 3).map((match) => <MatchCard key={match.id} match={match} />)}</div> : <EmptyState icon={Radio} title="The arena is quiet" description="Live and scheduled matches will appear here when organisers publish their fixtures." />}
-      </section>
+      </section>}
 
-      <section id="events" className="border-y border-border bg-card/45">
+      {(loading || events.length > 0) && <section id="events" className="border-y border-border bg-card/45">
         <div className="page-shell">
           <SectionHeading eyebrow="Choose your competition" title="Tournaments" description="Follow every stage, team and result inside each tournament." link="/events" />
           {loading ? <LoadingCards count={3} /> : events.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{events.slice(0, 3).map((event, index) => <TournamentCard key={event.id} event={event} index={index} />)}</div> : <EmptyState icon={Trophy} title="No tournaments yet" description={error ? "Tournaments could not be loaded. Please try again shortly." : "Published tournaments will appear here."} />}
         </div>
-      </section>
+      </section>}
 
       {(topPlayers.length > 0 || recentResults.length > 0) && (
         <section className="page-shell grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
           <Card className="p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between"><div><p className="eyebrow">Prediction rankings</p><h2 className="section-title mt-1">Top predictors</h2></div><Medal className="h-6 w-6 text-primary" /></div>
-            {topPlayers.length ? <ol className="divide-y divide-border">{topPlayers.map((player, index) => <li key={player.user_id} className="flex items-center gap-4 py-3"><span className={cn("grid h-8 w-8 place-items-center rounded-md bg-secondary font-display text-lg font-bold", index === 0 && "bg-primary text-primary-foreground")}>{index + 1}</span><span className="min-w-0 flex-1 truncate text-sm font-semibold">{player.username ?? "Player"}</span><span className="font-display text-xl font-bold">{player.total_points}<small className="ml-1 text-xs text-muted-foreground">PTS</small></span></li>)}</ol> : <p className="py-8 text-center text-sm text-muted-foreground">No predictions scored in this tournament yet.</p>}
+            {topPlayers.length ? <ol className="divide-y divide-border">{topPlayers.map((player, index) => <li key={player.user_id} className="flex items-center gap-4 py-3"><span className={cn("grid h-8 w-8 place-items-center rounded-md bg-secondary font-display text-lg font-semibold", index === 0 && "bg-primary text-primary-foreground")}>{index + 1}</span><span className="min-w-0 flex-1 truncate text-sm font-semibold">{player.username ?? "Player"}</span><span className="font-display text-xl font-semibold">{player.total_points}<small className="ml-1 text-xs text-muted-foreground">PTS</small></span></li>)}</ol> : <p className="py-8 text-center text-sm text-muted-foreground">No predictions scored in this tournament yet.</p>}
           </Card>
           <Card className="p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between"><div><p className="eyebrow">Latest scores</p><h2 className="section-title mt-1">Recent results</h2></div><Link to="/matches" className="text-xs font-bold uppercase tracking-wider text-primary">All matches</Link></div>
-            <div className="divide-y divide-border">{recentResults.map((match) => <Link key={match.id} to={`/events/${match.event_id}`} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-4 text-sm transition-colors hover:text-primary"><span className={cn("truncate", (match.score_a ?? 0) > (match.score_b ?? 0) && "font-bold text-foreground")}>{match.team_a?.name ?? "TBD"}</span><span className="rounded-md bg-secondary px-3 py-1 font-display text-xl font-bold tabular-nums">{match.score_a ?? 0} : {match.score_b ?? 0}</span><span className={cn("truncate text-right", (match.score_b ?? 0) > (match.score_a ?? 0) && "font-bold text-foreground")}>{match.team_b?.name ?? "TBD"}</span></Link>)}</div>
+            <div className="divide-y divide-border">{recentResults.map((match) => <Link key={match.id} to={`/events/${match.event_id}`} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-4 text-sm transition-colors hover:text-primary"><span className={cn("truncate", (match.score_a ?? 0) > (match.score_b ?? 0) && "font-bold text-foreground")}>{match.team_a?.name ?? "TBD"}</span><span className="rounded-md bg-secondary px-3 py-1 font-display text-xl font-semibold tabular-nums">{match.score_a ?? 0} : {match.score_b ?? 0}</span><span className={cn("truncate text-right", (match.score_b ?? 0) > (match.score_a ?? 0) && "font-bold text-foreground")}>{match.team_b?.name ?? "TBD"}</span></Link>)}</div>
           </Card>
         </section>
       )}
@@ -207,7 +207,7 @@ export default function Index() {
         </div>
       </section>
 
-      {!user && <section className="container py-12 sm:py-16"><div className="rounded-xl bg-primary p-7 text-primary-foreground sm:p-10"><div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-primary-foreground/80">Ready when you are</p><h2 className="mt-2 font-display text-4xl font-bold uppercase leading-none sm:text-5xl">Set up your first tournament</h2><p className="mt-3 max-w-xl text-sm text-primary-foreground/90">Create an account, set up your organisation and add your teams. Fans can follow along as soon as you publish.</p></div><div className="flex shrink-0 flex-col gap-3 sm:items-end"><Button asChild size="lg" variant="secondary"><Link to="/admin/login?mode=signup">Run a tournament <ArrowRight /></Link></Button><Link to="/admin/login" className="text-sm font-semibold underline underline-offset-4">Organiser sign in</Link></div></div></div></section>}
+      {!user && <section className="container py-12 sm:py-16"><div className="rounded-xl bg-primary p-7 text-primary-foreground sm:p-10"><div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-primary-foreground/80">Ready when you are</p><h2 className="mt-2 font-display text-4xl font-semibold uppercase leading-none sm:text-5xl">Set up your first tournament</h2><p className="mt-3 max-w-xl text-sm text-primary-foreground/90">Create an account, set up your organisation and add your teams. Fans can follow along as soon as you publish.</p></div><div className="flex shrink-0 flex-col gap-3 sm:items-end"><Button asChild size="lg" variant="secondary"><Link to="/admin/login?mode=signup">Run a tournament <ArrowRight /></Link></Button><Link to="/admin/login" className="text-sm font-semibold underline underline-offset-4">Organiser sign in</Link></div></div></div></section>}
     </div>
   );
 }
@@ -218,9 +218,7 @@ const FEATURES = [
   { icon: Radio, title: "Live scoring", text: "Organisers and assigned scorers update matches from a phone. Fans see scores change in real time." },
   { icon: ListOrdered, title: "Standings", text: "League and group tables are calculated for you from the match results." },
   { icon: Target, title: "Match predictions", text: "Fans pick winners before kick-off, earn points for correct calls and compete on a leaderboard." },
-  { icon: ShieldCheck, title: "Roles and separation", text: "Scorer, referee and staff roles can enter results without being able to change the draw. Each organisation's data is kept separate." },
   { icon: Camera, title: "Photo gallery", text: "Share photos and highlights from each tournament." },
-  { icon: Smartphone, title: "Works on any phone", text: "Fast on mobile, with light and dark themes. Install it to your home screen like an app." },
 ];
 
 const STEPS = [
@@ -240,7 +238,7 @@ const FAQ = [
 ];
 
 function HeroTeam({ name, align = "left" }: { name: string; align?: "left" | "right" }) {
-  return <div className={cn("min-w-0", align === "right" && "text-right")}><span className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-md bg-secondary font-display text-sm font-bold uppercase sm:mx-0">{name.slice(0, 2)}</span><p className="line-clamp-2 text-sm font-semibold leading-5">{name}</p></div>;
+  return <div className={cn("min-w-0", align === "right" && "text-right")}><span className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-md bg-secondary font-display text-sm font-semibold uppercase sm:mx-0">{name.slice(0, 2)}</span><p className="line-clamp-2 text-sm font-semibold leading-5">{name}</p></div>;
 }
 
 function SectionHeading({ eyebrow, title, description, link }: { eyebrow: string; title: string; description?: string; link?: string }) {

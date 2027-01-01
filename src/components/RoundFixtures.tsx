@@ -21,7 +21,7 @@ export function RoundFixtures({ matches, onDetailsClick }: { matches: MatchRow[]
                 <Card key={m.id} className="p-0">
                   <button type="button" onClick={() => onDetailsClick?.(m)} className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 p-4 text-left text-sm">
                     <span className={cn("truncate", done && m.score_a != null && m.score_b != null && m.score_a > m.score_b && "font-bold")}>{a}</span>
-                    <span className="rounded-md bg-secondary px-3 py-1 font-display text-lg font-bold tabular-nums">
+                    <span className="rounded-md bg-secondary px-3 py-1 font-display text-lg font-semibold tabular-nums">
                       {m.status === "pending" || m.status === "ready" ? "vs" : `${m.score_a ?? 0} : ${m.score_b ?? 0}`}
                     </span>
                     <span className={cn("truncate text-right", done && m.score_a != null && m.score_b != null && m.score_b > m.score_a && "font-bold")}>{b}</span>

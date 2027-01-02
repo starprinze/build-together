@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Building2, Trophy, Users, ShieldCheck,
   BarChart3, FileText, Bell, Settings, Crown,
-  Swords, Radio, Target, Medal, Image as ImageIcon,
+  Swords, Radio, Target, Medal, Image as ImageIcon, Palette,
 } from "lucide-react";
 import DashboardShell, { type DashboardNavItem } from "./DashboardShell";
 
@@ -20,6 +20,7 @@ const navItems: DashboardNavItem[] = [
   { to: "/super-admin/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/super-admin/reports", label: "Reports", icon: FileText },
   { to: "/super-admin/notifications", label: "Notifications", icon: Bell },
+  { to: "/super-admin/appearance", label: "Appearance", icon: Palette },
   { to: "/super-admin/settings", label: "Settings", icon: Settings },
 ];
 

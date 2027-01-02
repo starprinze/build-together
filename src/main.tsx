@@ -10,6 +10,7 @@ import "@fontsource/saira/latin-500.css";
 import "@fontsource/saira/latin-600.css";
 import "@fontsource/saira/latin-700.css";
 import "./index.css";
+import { initAppearance } from "@/lib/appearance";
 
 // Service worker hygiene: never register inside iframes / preview hosts.
 const isInIframe = (() => {
@@ -65,4 +66,5 @@ window.addEventListener("unhandledrejection", (event) => {
   }
 });
 
+void initAppearance();
 createRoot(document.getElementById("root")!).render(<App />);

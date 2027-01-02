@@ -52,6 +52,7 @@ const AdminEvents = lazyWithRetry(() => import("./pages/admin/AdminEvents"));
 const AdminTeams = lazyWithRetry(() => import("./pages/admin/AdminTeams"));
 const AdminFixtures = lazyWithRetry(() => import("./pages/admin/AdminFixtures"));
 const AdminSettings = lazyWithRetry(() => import("./pages/admin/AdminSettings"));
+const AdminAppearance = lazyWithRetry(() => import("./pages/admin/AdminAppearance"));
 const AdminUsers = lazyWithRetry(() => import("./pages/admin/AdminUsers"));
 const AdminOrganizations = lazyWithRetry(() => import("./pages/admin/AdminOrganizations"));
 const AdminNotifications = lazyWithRetry(() => import("./pages/admin/AdminNotifications"));
@@ -121,6 +122,7 @@ const App = () => (
                   <Route path="reports" element={<SuperAdminReports />} />
                   <Route path="notifications" element={<AdminNotifications />} />
                   <Route path="settings" element={<AdminSettings />} />
+                  <Route path="appearance" element={<AdminAppearance />} />
                 </Route>
 
                 {/* ----- Organizer experience ----- */}
